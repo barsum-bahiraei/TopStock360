@@ -104,7 +104,7 @@ jobs:
           printf '%s\n' "$PRODUCTION_ENV" > .env.production
           chmod 600 .env.production
           ssh -p "$SERVER_PORT" "$SERVER_USER@$SERVER_HOST" "mkdir -p '$DEPLOY_PATH'"
-          scp -P "$SERVER_PORT" deploy/docker-compose.yml .env.production "$SERVER_USER@$SERVER_HOST:$DEPLOY_PATH/"
+          scp -P "$SERVER_PORT" deploy/docker-compose.yml deploy/Caddyfile .env.production "$SERVER_USER@$SERVER_HOST:$DEPLOY_PATH/"
           ssh -p "$SERVER_PORT" "$SERVER_USER@$SERVER_HOST" "mv '$DEPLOY_PATH/.env.production' '$DEPLOY_PATH/.env' && chmod 600 '$DEPLOY_PATH/.env'"
 
       - name: Authenticate server to GHCR
@@ -116,4 +116,4 @@ jobs:
           SERVICE: ${{ inputs.service }}
           IMAGE_TAG_VARIABLE: ${{ inputs.image-tag-variable }}
         run: |
-          ssh -p "$SERVER_PORT" "$SERVER_USER@$SERVER_HOST" "cd '$DEPLOY_PATH' && export '$IMAGE_TAG_VARIABLE=$GITHUB_SHA' && docker compose pull '$SERVICE' && docker compose up -d '$SERVICE' && docker image prune -f"
+          ssh -p "$SERVER_PORT" "$SERVER_USER@$SERVER_HOST" "cd '$DEPLOY_PATH' && export '$IMAGE_TAG_VARIABLE=$GITHUB_SHA' && docker compose pull '$SERVICE' caddy && docker compose up -d '$SERVICE' caddy && docker image prune -f"

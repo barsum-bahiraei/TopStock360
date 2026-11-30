@@ -30,8 +30,8 @@ services:
     volumes:
       - minio_data:/data
     ports:
-      - "${MINIO_PORT:-9000}:9000"
-      - "9001:9001"
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:9001:9001"
     networks:
       - store
 
@@ -41,6 +41,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       ConnectionStrings__StoreDb: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       Minio__Endpoint: minio:9000
       Minio__AccessKey: ${MINIO_ROOT_USER}
@@ -52,18 +53,25 @@ services:
       Jwt__Audience: ${JWT_AUDIENCE}
       Jwt__ExpireMinutes: ${JWT_EXPIRE_MINUTES}
       Kavenegar__ApiKey: ${KAVENEGAR_API_KEY}
+      Cors__AllowedOrigins__0: https://topstock360.com
+      Cors__AllowedOrigins__1: https://www.topstock360.com
+      Cors__AllowedOrigins__2: https://panel.topstock360.com
+      Torob__WebsiteUrl: https://topstock360.com
+      Torob__ApiUrl: https://api.topstock360.com
       Mellat__TerminalId: ${MELLAT_TERMINAL_ID}
       Mellat__UserName: ${MELLAT_USERNAME}
       Mellat__UserPassword: ${MELLAT_PASSWORD}
       Mellat__ServiceUrl: https://bpm.shaparak.ir/pgwchannel/services/pgw
       Mellat__GatewayUrl: https://bpm.shaparak.ir/pgwchannel/startpay.mellat
+      Mellat__CallbackUrl: https://api.topstock360.com/api/Invoice/Payment/Mellat/Callback
+      Mellat__ResultUrl: https://topstock360.com/payment-result
     depends_on:
       postgres:
         condition: service_healthy
       minio:
         condition: service_started
     ports:
-      - "${API_PORT:-8080}:8080"
+      - "127.0.0.1:${API_PORT:-8080}:8080"
     networks:
       - store
 
@@ -71,7 +79,7 @@ services:
     image: ghcr.io/${GHCR_OWNER}/topstock360-website:${WEBSITE_IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
-      - "${WEBSITE_PORT:-3000}:3000"
+      - "127.0.0.1:${WEBSITE_PORT:-3000}:3000"
     networks:
       - store
 
@@ -79,7 +87,26 @@ services:
     image: ghcr.io/${GHCR_OWNER}/topstock360-panel:${PANEL_IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
-      - "${PANEL_PORT:-3001}:3000"
+      - "127.0.0.1:${PANEL_PORT:-3001}:3000"
+    networks:
+      - store
+
+  caddy:
+    image: public.ecr.aws/docker/library/caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - website
+      - panel
+      - minio
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     networks:
       - store
 
@@ -89,3 +116,5 @@ networks:
 volumes:
   postgres_data:
   minio_data:
+  caddy_data:
+  caddy_config:

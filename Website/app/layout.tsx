@@ -18,6 +18,7 @@ const iranSans = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://topstock360.com"),
   title: {
     default: "تاپ استوک ۳۶۰",
     template: "%s | تاپ استوک ۳۶۰",

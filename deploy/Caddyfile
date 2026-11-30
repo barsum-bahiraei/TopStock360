@@ -1,0 +1,23 @@
+{
+	email admin@topstock360.com
+}
+
+www.topstock360.com {
+	redir https://topstock360.com{uri} permanent
+}
+
+topstock360.com {
+	reverse_proxy website:3000
+}
+
+panel.topstock360.com {
+	reverse_proxy panel:3000
+}
+
+api.topstock360.com {
+	reverse_proxy backend:8080
+}
+
+files.topstock360.com {
+	reverse_proxy minio:9000
+}

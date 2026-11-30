@@ -3,7 +3,7 @@ import { clearAuthTokenIfExpired, getAuthToken } from "./auth-token";
 import { normalizeApiBaseUrl } from "./public-url";
 
 export const apiClient = axios.create({
-  baseURL: normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL, "http://5.10.249.19:8080"),
+  baseURL: normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL, "https://api.topstock360.com"),
   headers: {
     Accept: "application/json",
   },

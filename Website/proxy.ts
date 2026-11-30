@@ -19,7 +19,7 @@ type CategoryRedirect = {
   needles: string[];
 };
 
-const API_BASE_URL = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL, "http://5.10.249.19:8080");
+const API_BASE_URL = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL, "https://api.topstock360.com");
 
 const LEGACY_PAGE_REDIRECTS: Record<string, string> = {
   "dashboard": "/account",
