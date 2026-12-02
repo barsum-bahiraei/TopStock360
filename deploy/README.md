@@ -57,4 +57,4 @@ The public services are available at:
 - API health: `https://api.topstock360.com/health`
 - Public files: `https://files.topstock360.com`
 
-Caddy obtains and renews Let's Encrypt certificates automatically. The Website, Panel, API, and MinIO host ports bind only to loopback and are publicly reachable only through Caddy.
+Caddy obtains and renews Let's Encrypt certificates automatically. The Website, Panel, and API host ports bind only to loopback. MinIO remains available directly on ports `9000` and `9001` for remote administration and is also routed through `https://files.topstock360.com`.
