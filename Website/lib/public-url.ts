@@ -11,3 +11,8 @@ export function normalizeApiBaseUrl(value?: string, fallback?: string) {
 
   return /\/api$/i.test(url) ? url : `${url}/api`;
 }
+
+export const panelBaseUrl = normalizePublicUrl(
+  process.env.NEXT_PUBLIC_PANEL_BASE_URL,
+  "https://panel.topstock360.com",
+)?.replace(/\/$/, "");

@@ -28,6 +28,7 @@ Create these repository-level Actions variables under `Settings > Secrets and va
 - `DEPLOY_PATH`: usually `/opt/store`
 - `WEBSITE_API_BASE_URL`: `https://api.topstock360.com/api`
 - `WEBSITE_MINIO_BASE_URL`: `https://files.topstock360.com`
+- `WEBSITE_PANEL_BASE_URL`: `https://panel.topstock360.com`
 - `PANEL_API_BASE_URL`: `https://api.topstock360.com`
 - `PANEL_MINIO_BASE_URL`: `https://files.topstock360.com`
 

@@ -19,4 +19,5 @@ jobs:
       build-args: |
         NEXT_PUBLIC_API_BASE_URL=${{ vars.WEBSITE_API_BASE_URL }}
         NEXT_PUBLIC_MINIO_BASE_URL=${{ vars.WEBSITE_MINIO_BASE_URL }}
+        NEXT_PUBLIC_PANEL_BASE_URL=${{ vars.WEBSITE_PANEL_BASE_URL }}
     secrets: inherit

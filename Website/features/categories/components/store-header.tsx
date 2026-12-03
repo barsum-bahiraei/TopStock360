@@ -9,6 +9,7 @@ import { canAccessDashboard } from "@/features/auth/types/account";
 import { useCart } from "@/features/cart/hooks/use-cart";
 import { HeaderBrandsMenu } from "@/features/layout/components/header-brands-menu";
 import { HeaderProductSearch } from "@/features/layout/components/header-product-search";
+import { panelBaseUrl } from "@/lib/public-url";
 import { useCategories } from "../hooks/use-categories";
 import type { Category } from "../types/category";
 
@@ -212,7 +213,7 @@ export function StoreHeader() {
           <Link href="/about" className="flex min-h-10 items-center rounded-lg px-4 text-sm font-bold outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80">درباره ما</Link>
           <Link href="/contact" className="flex min-h-10 items-center rounded-lg px-4 text-sm font-bold outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80">تماس با ما</Link>
           <Link href="/cooperation" className="flex min-h-10 items-center rounded-lg px-4 text-sm font-bold outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80">همکاری با ما</Link>
-          {showDashboard && <a href="http://5.10.249.19:3001" target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm font-bold outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80"><span className="material-symbols-rounded text-xl" aria-hidden="true">dashboard</span>داشبورد</a>}
+          {showDashboard && <a href={panelBaseUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm font-bold outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80"><span className="material-symbols-rounded text-xl" aria-hidden="true">dashboard</span>داشبورد</a>}
           </div>
         </div>
       </nav>
@@ -254,7 +255,7 @@ export function StoreHeader() {
               {isMobileCategoriesOpen && categoryContent}
               <HeaderBrandsMenu mobile onNavigate={closeMenu} />
               <div className="grid gap-2">
-                {showDashboard && <a href="http://5.10.249.19:3001" target="_blank" rel="noopener noreferrer" onClick={closeMenu} className="flex min-h-12 items-center gap-2 rounded-lg border border-border px-3 font-bold outline-none transition-colors hover:bg-muted hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"><span className="material-symbols-rounded shrink-0 text-xl text-primary" aria-hidden="true">dashboard</span><span className="flex-1">داشبورد</span></a>}
+                {showDashboard && <a href={panelBaseUrl} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className="flex min-h-12 items-center gap-2 rounded-lg border border-border px-3 font-bold outline-none transition-colors hover:bg-muted hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"><span className="material-symbols-rounded shrink-0 text-xl text-primary" aria-hidden="true">dashboard</span><span className="flex-1">داشبورد</span></a>}
                 <Link href="/shop" onClick={closeMenu} className="flex min-h-12 items-center gap-2 rounded-lg border border-border px-3 font-bold transition-colors hover:bg-muted hover:text-primary">
                   <span className="material-symbols-rounded shrink-0 text-xl text-primary" aria-hidden="true">storefront</span>
                   <span className="flex-1">همه محصولات</span>
