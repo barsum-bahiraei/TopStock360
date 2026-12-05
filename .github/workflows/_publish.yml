@@ -116,4 +116,4 @@ jobs:
           SERVICE: ${{ inputs.service }}
           IMAGE_TAG_VARIABLE: ${{ inputs.image-tag-variable }}
         run: |
-          ssh -p "$SERVER_PORT" "$SERVER_USER@$SERVER_HOST" "cd '$DEPLOY_PATH' && export '$IMAGE_TAG_VARIABLE=$GITHUB_SHA' && docker compose pull '$SERVICE' caddy && docker compose up -d '$SERVICE' caddy && docker image prune -f"
+          ssh -p "$SERVER_PORT" "$SERVER_USER@$SERVER_HOST" "cd '$DEPLOY_PATH' && export '$IMAGE_TAG_VARIABLE=$GITHUB_SHA' && docker compose pull '$SERVICE' caddy && docker compose up -d --no-deps '$SERVICE' caddy && docker image prune -f"
