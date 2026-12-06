@@ -8,4 +8,5 @@ public class AttributeGetOutput
     public string Name { get; set; }
     public AttributeUnitEnum Unit { get; set; }
     public AttributeTypeEnum Type { get; set; }
+    public List<string> Options { get; set; } = [];
 }

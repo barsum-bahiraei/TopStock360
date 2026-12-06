@@ -26,6 +26,7 @@ public class StoreDbContext : DbContext
     public DbSet<CategoryEntity> Categoryies { get; set; }
     public DbSet<CategoryAttributeEntity> CategoryAttributes { get; set; }
     public DbSet<AttributeEntity> Attributes { get; set; }
+    public DbSet<AttributeOptionEntity> AttributeOptions { get; set; }
     public DbSet<FileEntity> Files { get; set; }
     public DbSet<UserEntity> Users { get; set; }
     public DbSet<VerificationCodeEntity> VerificationCodes { get; set; }

@@ -10,4 +10,5 @@ public class CategoryAttributeListOutput
     public string? AttributeTitle { get; set; }
     public AttributeUnitEnum AttributeUnit { get; set; }
     public AttributeTypeEnum AttributeType { get; set; }
+    public List<string> Options { get; set; } = [];
 }

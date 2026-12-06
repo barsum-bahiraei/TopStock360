@@ -29,6 +29,7 @@ public class ProductAttributeGetOutput
     public string Value { get; set; }
     public AttributeUnitEnum AttributeUnit { get; set; }
     public AttributeTypeEnum AttributeType { get; set; }
+    public List<string> Options { get; set; } = [];
 }
 
 public class ProductImageGetOutput

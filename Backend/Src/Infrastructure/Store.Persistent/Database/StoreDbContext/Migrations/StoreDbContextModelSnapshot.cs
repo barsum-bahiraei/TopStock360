@@ -272,6 +272,41 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                     b.ToTable("Attributes", (string)null);
                 });
 
+            modelBuilder.Entity("Store.Domain.Attribute.AttributeOptionEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttributeId", "DisplayOrder");
+
+                    b.HasIndex("AttributeId", "Value")
+                        .IsUnique();
+
+                    b.ToTable("AttributeOptions", (string)null);
+                });
+
             modelBuilder.Entity("Store.Domain.Categories.CategoryAttributeEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -987,6 +1022,17 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Store.Domain.Attribute.AttributeOptionEntity", b =>
+                {
+                    b.HasOne("Store.Domain.Attribute.AttributeEntity", "Attribute")
+                        .WithMany("Options")
+                        .HasForeignKey("AttributeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attribute");
+                });
+
             modelBuilder.Entity("Store.Domain.Categories.CategoryAttributeEntity", b =>
                 {
                     b.HasOne("Store.Domain.Attribute.AttributeEntity", "Attribute")
@@ -1240,6 +1286,8 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
             modelBuilder.Entity("Store.Domain.Attribute.AttributeEntity", b =>
                 {
                     b.Navigation("CategoryAttributes");
+
+                    b.Navigation("Options");
 
                     b.Navigation("ProductAttributes");
                 });

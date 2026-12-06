@@ -93,6 +93,7 @@ export function ProductDetailContent({ productId }: { productId: number }) {
       : "مدل";
   const availableSelection = product.isAvailable && selectedVariant != null && stock > 0;
   const averageRating = product.comments.reduce((total, comment) => total + (comment.rating ?? 0), 0) / (product.comments.filter((comment) => comment.rating).length || 1);
+  const populatedAttributes = product.attributes.filter((attribute) => attribute.value?.trim());
 
   return (
     <>
@@ -352,11 +353,11 @@ export function ProductDetailContent({ productId }: { productId: number }) {
         </section>
       </div>
 
-      {product.attributes.length > 0 && (
+      {populatedAttributes.length > 0 && (
         <section aria-labelledby="specifications-title" className="mt-10 border-t border-border pt-8">
           <h2 id="specifications-title" className="text-2xl font-black">مشخصات فنی</h2>
           <dl className="mt-5 grid overflow-hidden rounded-xl border border-border bg-surface sm:grid-cols-2">
-            {product.attributes.map((attribute, index) => (
+            {populatedAttributes.map((attribute, index) => (
               <div key={`${attribute.id}-${index}`} className="flex justify-between gap-4 border-b border-border p-4 last:border-b-0 sm:odd:border-r">
                 <dt className="text-sm text-muted-foreground">{attribute.attributeTitle ?? "ویژگی"}</dt>
                 <dd className="min-w-0 whitespace-pre-wrap break-words text-right text-sm font-bold">

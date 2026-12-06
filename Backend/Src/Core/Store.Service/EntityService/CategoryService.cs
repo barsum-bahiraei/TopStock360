@@ -115,6 +115,8 @@ public class CategoryService(ICategoryRepository categoryRepository, AttributeSe
                 AttributeTitle = x.Attribute.Name,
                 AttributeUnit = x.Attribute.Unit,
                 AttributeType = x.Attribute.Type,
+                Options = x.Attribute.Options.OrderBy(option => option.DisplayOrder)
+                    .ThenBy(option => option.Id).Select(option => option.Value).ToList(),
             })
             .ToList();
         return Result<List<CategoryAttributeListOutput>>.Success(result);
@@ -156,6 +158,8 @@ public class CategoryService(ICategoryRepository categoryRepository, AttributeSe
             AttributeTitle = created.Attribute.Name,
             AttributeType = created.Attribute.Type,
             AttributeUnit = created.Attribute.Unit,
+            Options = created.Attribute.Options.OrderBy(option => option.DisplayOrder)
+                .ThenBy(option => option.Id).Select(option => option.Value).ToList(),
         };
         return Result<CategoryAttributeAddOutput>.Success(result);
     }

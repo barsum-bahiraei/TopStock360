@@ -9,6 +9,7 @@ public class AttributeEntity : BaseEntity
     public string Name { get; set; }
     public AttributeUnitEnum Unit { get; set; }
     public AttributeTypeEnum Type { get; set; }
+    public ICollection<AttributeOptionEntity> Options { get; set; } = [];
     public ICollection<CategoryAttributeEntity> CategoryAttributes { get; set; }
     public ICollection<ProductAttributeEntity> ProductAttributes { get; set; }
 }

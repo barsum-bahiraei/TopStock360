@@ -79,6 +79,7 @@ public class CategoryRepository(StoreDbContext context) : ICategoryRepository
         var result = await context.CategoryAttributes
             .Where(x => x.CategoryId == categoryId)
             .Include(x => x.Attribute)
+            .ThenInclude(x => x.Options.OrderBy(option => option.DisplayOrder))
             .ToListAsync(cancellation);
         return result;
     }
@@ -89,6 +90,7 @@ public class CategoryRepository(StoreDbContext context) : ICategoryRepository
         var result = await context.CategoryAttributes
             .Include(x => x.Category)
             .Include(x => x.Attribute)
+            .ThenInclude(x => x.Options.OrderBy(option => option.DisplayOrder))
             .FirstOrDefaultAsync(x => x.CategoryId == categoryId && x.AttributeId == attributeId, cancellation);
         return result;
     }
@@ -100,6 +102,7 @@ public class CategoryRepository(StoreDbContext context) : ICategoryRepository
         await context.SaveChangesAsync(cancellation);
         var result = await context.CategoryAttributes
             .Include(x => x.Attribute)
+            .ThenInclude(x => x.Options.OrderBy(option => option.DisplayOrder))
             .FirstOrDefaultAsync(x => x.Id == input.Id, cancellation);
         return result;
     }

@@ -409,7 +409,8 @@ public class ProductService(
                 Value = x.Value,
                 AttributeTitle = x.Attribute.Name,
                 AttributeType = x.Attribute.Type,
-                AttributeUnit = x.Attribute.Unit
+                AttributeUnit = x.Attribute.Unit,
+                Options = GetAttributeOptions(x.Attribute),
             }).ToList(),
             Comments = entity.ProductComments
                 .Where(x => x.IsShow == true)
@@ -516,7 +517,8 @@ public class ProductService(
                 Value = x.Value,
                 AttributeTitle = x.Attribute.Name,
                 AttributeType = x.Attribute.Type,
-                AttributeUnit = x.Attribute.Unit
+                AttributeUnit = x.Attribute.Unit,
+                Options = GetAttributeOptions(x.Attribute),
             }).ToList(),
             Variants = entity.ProductVariants.Select(MapCombination).ToList()
         };
@@ -529,6 +531,13 @@ public class ProductService(
         if (input.ProductBrandId is { } createBrandId &&
             await productRepository.BrandGetAsync(createBrandId, cancellation) == null)
             return Result<ProductCreateOutput>.Failure("برند محصول یافت نشد");
+
+        var (attributeError, attributes) = await ValidateProductAttributesAsync(
+            input.CategoryId,
+            input.Attributes?.Select(x => new ProductAttributeData(x.AttributeId, x.Value)) ?? [],
+            cancellation);
+        if (attributeError != null)
+            return Result<ProductCreateOutput>.Failure(attributeError);
 
         var combinations = input.Variants?.Select(x => new ProductCombinationData(
             null,
@@ -555,7 +564,7 @@ public class ProductService(
             CategoryId = input.CategoryId,
             UserId = userId,
             ProductBrandId = input.ProductBrandId,
-            ProductAttributes = input.Attributes.Select(x => new ProductAttributeEntity
+            ProductAttributes = attributes.Select(x => new ProductAttributeEntity
             {
                 AttributeId = x.AttributeId,
                 Value = x.Value
@@ -609,6 +618,13 @@ public class ProductService(
             await productRepository.BrandGetAsync(updateBrandId, cancellation) == null)
             return Result<ProductUpdateOutput>.Failure("برند محصول یافت نشد");
 
+        var (attributeError, attributes) = await ValidateProductAttributesAsync(
+            input.CategoryId,
+            input.Attributes?.Select(x => new ProductAttributeData(x.AttributeId, x.Value)) ?? [],
+            cancellation);
+        if (attributeError != null)
+            return Result<ProductUpdateOutput>.Failure(attributeError);
+
         var combinations = input.Variants?.Select(x => new ProductCombinationData(
             x.Id,
             x.Price,
@@ -637,13 +653,21 @@ public class ProductService(
         entity.CategoryId = input.CategoryId;
         entity.ProductBrandId = input.ProductBrandId;
 
-        foreach (var item in input.Attributes)
+        var attributesById = attributes.ToDictionary(x => x.AttributeId);
+        foreach (var attribute in entity.ProductAttributes.ToList())
         {
-            var attribute = entity.ProductAttributes.FirstOrDefault(x => x.AttributeId == item.AttributeId);
-
-            if (attribute != null)
+            if (attributesById.TryGetValue(attribute.AttributeId, out var item))
                 attribute.Value = item.Value;
+            else
+                entity.ProductAttributes.Remove(attribute);
         }
+
+        foreach (var item in attributes.Where(x => entity.ProductAttributes.All(a => a.AttributeId != x.AttributeId)))
+            entity.ProductAttributes.Add(new ProductAttributeEntity
+            {
+                AttributeId = item.AttributeId,
+                Value = item.Value
+            });
 
         foreach (var existing in entity.ProductVariants.ToList())
         {
@@ -814,6 +838,45 @@ public class ProductService(
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
+    private async Task<(string? Error, List<ProductAttributeData> Attributes)> ValidateProductAttributesAsync(
+        int categoryId, IEnumerable<ProductAttributeData> submittedAttributes, CancellationToken cancellation)
+    {
+        if (await categoryRepository.GetAsync(categoryId, cancellation) == null)
+            return ("دسته‌بندی محصول یافت نشد", []);
+
+        var attributes = submittedAttributes
+            .Where(x => !string.IsNullOrWhiteSpace(x.Value))
+            .ToList();
+        if (attributes.Select(x => x.AttributeId).Distinct().Count() != attributes.Count)
+            return ("ویژگی محصول تکراری است", []);
+
+        var categoryAttributes = await categoryRepository.AttributeListAsync(categoryId, cancellation);
+        var definitions = categoryAttributes.ToDictionary(x => x.AttributeId, x => x.Attribute);
+        if (attributes.Any(x => !definitions.ContainsKey(x.AttributeId)))
+            return ("ویژگی محصول به دسته‌بندی انتخاب‌شده تعلق ندارد", []);
+
+        var normalized = new List<ProductAttributeData>();
+        foreach (var attribute in attributes)
+        {
+            var definition = definitions[attribute.AttributeId];
+            var value = attribute.Value.Trim();
+            if (definition.Type == Store.Domain.Attribute.AttributeTypeEnum.SingleSelect)
+            {
+                var option = definition.Options.FirstOrDefault(x => x.Value == value);
+                if (option == null)
+                    return ("مقدار ویژگی انتخابی نامعتبر است", []);
+                value = option.Value;
+            }
+
+            normalized.Add(new ProductAttributeData(attribute.AttributeId, value));
+        }
+
+        return (null, normalized);
+    }
+
+    private static List<string> GetAttributeOptions(Store.Domain.Attribute.AttributeEntity attribute) =>
+        attribute.Options.OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).Select(x => x.Value).ToList();
+
     private static decimal GetDisplayPrice(ProductEntity product)
     {
         var availablePrices = product.ProductVariants.Where(x => x.Stock > 0).Select(x => x.Price).ToList();
@@ -855,4 +918,6 @@ public class ProductService(
         string? Model,
         string? ColorName,
         string? ColorCode);
+
+    private sealed record ProductAttributeData(int AttributeId, string Value);
 }

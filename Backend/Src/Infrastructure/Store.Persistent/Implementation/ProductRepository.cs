@@ -214,6 +214,7 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
             .Include(x => x.User)
             .Include(x => x.ProductAttributes)
             .ThenInclude(x => x.Attribute)
+            .ThenInclude(x => x.Options.OrderBy(option => option.DisplayOrder))
             .Include(x => x.ProductVariants)
             .AsQueryable();
 
@@ -271,6 +272,7 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
             .ThenInclude(x => x.AttributeValues)
             .Include(x => x.ProductAttributes)
             .ThenInclude(x => x.Attribute)
+            .ThenInclude(x => x.Options.OrderBy(option => option.DisplayOrder))
             .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId, cancellation);
         return result;
     }
@@ -287,6 +289,7 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
             .ThenInclude(x => x.User)
             .Include(x => x.ProductAttributes)
             .ThenInclude(x => x.Attribute)
+            .ThenInclude(x => x.Options.OrderBy(option => option.DisplayOrder))
             .FirstOrDefaultAsync(x => x.Id == id , cancellation);
         return result;
     }
@@ -383,10 +386,14 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
         await context.SaveChangesAsync(cancellation);
         await transaction.CommitAsync(cancellation);
         var entity = await context.Products
+            .AsNoTracking()
             .Include(x => x.Category)
             .Include(x => x.ProductBrand)
             .Include(x => x.ProductVariants)
             .ThenInclude(x => x.AttributeValues)
+            .Include(x => x.ProductAttributes)
+            .ThenInclude(x => x.Attribute)
+            .ThenInclude(x => x.Options.OrderBy(option => option.DisplayOrder))
             .FirstOrDefaultAsync(x => x.Id == input.Id, cancellation);
         return entity;
     }
