@@ -7,4 +7,5 @@ export interface CategoryAttributeAddOutput {
   attributeTitle: string | null;
   attributeUnit: AttributeUnit;
   attributeType: AttributeType;
+  options: string[];
 }

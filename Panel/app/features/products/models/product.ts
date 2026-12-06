@@ -12,6 +12,7 @@ export interface ProductAttributeDefinition {
   attributeTitle: string | null;
   attributeUnit: AttributeUnit;
   attributeType: AttributeType;
+  options: string[];
 }
 
 export interface ProductAttributeOutput extends ProductAttributeInput {

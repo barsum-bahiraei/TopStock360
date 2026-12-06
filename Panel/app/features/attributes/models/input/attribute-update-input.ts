@@ -5,4 +5,5 @@ export interface AttributeUpdateInput {
   name: string;
   unit: AttributeUnit;
   type: AttributeType;
+  options: string[];
 }

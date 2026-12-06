@@ -17,6 +17,10 @@ const categoryAttributesRequests = new Map<number, Promise<CategoryAttributeList
 const categoryAttributesCache = new Map<number, CategoryAttributeListOutput[]>();
 
 export const categoryApi = {
+  clearCategoryAttributesCache(): void {
+    categoryAttributesCache.clear();
+  },
+
   async list(): Promise<CategoryListOutput[]> {
     if (categoriesCache) return categoriesCache;
     if (!categoriesRequest) {

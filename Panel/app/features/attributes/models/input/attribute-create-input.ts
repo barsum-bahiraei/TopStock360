@@ -5,4 +5,5 @@ export interface AttributeCreateInput {
   name: string;
   unit: AttributeUnit;
   type: AttributeType;
+  options: string[];
 }

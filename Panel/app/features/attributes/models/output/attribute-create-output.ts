@@ -6,4 +6,5 @@ export interface AttributeCreateOutput {
   name: string;
   unit: AttributeUnit;
   type: AttributeType;
+  options: string[];
 }

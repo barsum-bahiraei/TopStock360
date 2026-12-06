@@ -15,6 +15,65 @@ import {
 
 const inputClasses = "min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-gray-950 dark:text-white";
 
+function getOptionsError(options: string[]): string | null {
+  if (options.length === 0) return "حداقل یک گزینه اضافه کنید.";
+  const normalized = options.map((option) => option.trim());
+  if (normalized.some((option) => !option)) return "متن همه گزینه‌ها را وارد کنید.";
+  if (new Set(normalized).size !== normalized.length) return "گزینه‌های تکراری مجاز نیستند.";
+  return null;
+}
+
+interface OptionsEditorProps {
+  idPrefix: string;
+  options: string[];
+  onChange: (options: string[]) => void;
+}
+
+function OptionsEditor({ idPrefix, options, onChange }: OptionsEditorProps) {
+  const error = getOptionsError(options);
+  const moveOption = (index: number, offset: number) => {
+    const target = index + offset;
+    if (target < 0 || target >= options.length) return;
+    const next = [...options];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+
+  return (
+    <fieldset className="rounded-lg border border-gray-200 bg-white/70 p-3 dark:border-gray-800 dark:bg-gray-900/60" aria-describedby={`${idPrefix}-hint ${idPrefix}-error`}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <legend className="text-sm font-semibold text-gray-800 dark:text-gray-200">گزینه‌های قابل انتخاب</legend>
+          <p id={`${idPrefix}-hint`} className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">گزینه‌ها با همین ترتیب در فرم محصول نمایش داده می‌شوند.</p>
+        </div>
+        <button type="button" onClick={() => onChange([...options, ""])} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
+          <span className="material-symbols-outlined text-lg">add</span>افزودن گزینه
+        </button>
+      </div>
+      <div className="mt-3 space-y-2">
+        {options.map((option, index) => (
+          <div key={index} className="flex items-center gap-1.5">
+            <span className="w-6 shrink-0 text-center text-xs text-gray-400" aria-hidden="true">{index + 1}</span>
+            <input
+              id={`${idPrefix}-${index}`}
+              value={option}
+              onChange={(event) => onChange(options.map((item, itemIndex) => itemIndex === index ? event.target.value : item))}
+              className={inputClasses}
+              placeholder={`گزینه ${index + 1}`}
+              aria-label={`متن گزینه ${index + 1}`}
+              aria-invalid={!option.trim() || options.some((item, itemIndex) => itemIndex !== index && item.trim() === option.trim())}
+            />
+            <button type="button" onClick={() => moveOption(index, -1)} disabled={index === 0} className="flex size-10 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-gray-800" aria-label={`انتقال گزینه ${index + 1} به بالا`}><span className="material-symbols-outlined text-xl">arrow_upward</span></button>
+            <button type="button" onClick={() => moveOption(index, 1)} disabled={index === options.length - 1} className="flex size-10 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-gray-800" aria-label={`انتقال گزینه ${index + 1} به پایین`}><span className="material-symbols-outlined text-xl">arrow_downward</span></button>
+            <button type="button" onClick={() => onChange(options.filter((_, itemIndex) => itemIndex !== index))} className="flex size-10 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30" aria-label={`حذف گزینه ${index + 1}`}><span className="material-symbols-outlined text-xl">delete</span></button>
+          </div>
+        ))}
+      </div>
+      {error && <p id={`${idPrefix}-error`} role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
+    </fieldset>
+  );
+}
+
 export default function AttributesPage() {
   const {
     attributes,
@@ -31,10 +90,12 @@ export default function AttributesPage() {
   const [title, setTitle] = useState("");
   const [type, setType] = useState<AttributeType>(AttributeType.String);
   const [unit, setUnit] = useState<AttributeUnit>(AttributeUnit.None);
+  const [options, setOptions] = useState<string[]>([""]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editType, setEditType] = useState<AttributeType>(AttributeType.String);
   const [editUnit, setEditUnit] = useState<AttributeUnit>(AttributeUnit.None);
+  const [editOptions, setEditOptions] = useState<string[]>([]);
   const [confirmData, setConfirmData] = useState<{ title: string; message: string; onConfirm: () => void } | null>(null);
 
   useEffect(() => {
@@ -48,8 +109,11 @@ export default function AttributesPage() {
   const handleAdd = async () => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
-    if (await createAttribute({ name: trimmedTitle, type, unit })) {
+    const normalizedOptions = type === AttributeType.SingleSelect ? options.map((option) => option.trim()) : [];
+    if (type === AttributeType.SingleSelect && getOptionsError(options)) return;
+    if (await createAttribute({ name: trimmedTitle, type, unit, options: normalizedOptions })) {
       setTitle("");
+      setOptions([""]);
       setShowCreate(false);
     }
   };
@@ -59,12 +123,15 @@ export default function AttributesPage() {
     setEditTitle(attribute.name);
     setEditType(attribute.type);
     setEditUnit(attribute.unit);
+    setEditOptions(attribute.options ?? []);
   };
 
   const handleUpdate = async (id: number) => {
     const trimmedTitle = editTitle.trim();
     if (!trimmedTitle) return;
-    if (await updateAttribute(id, { name: trimmedTitle, type: editType, unit: editUnit })) {
+    const normalizedOptions = editType === AttributeType.SingleSelect ? editOptions.map((option) => option.trim()) : [];
+    if (editType === AttributeType.SingleSelect && getOptionsError(editOptions)) return;
+    if (await updateAttribute(id, { name: trimmedTitle, type: editType, unit: editUnit, options: normalizedOptions })) {
       setEditingId(null);
     }
   };
@@ -113,7 +180,8 @@ export default function AttributesPage() {
             <label><span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-gray-400">نام</span><input autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder="مثلاً وزن" className={inputClasses} /></label>
             <label><span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-gray-400">نوع مقدار</span><select value={type} onChange={(event) => setType(Number(event.target.value))} className={inputClasses}>{ATTRIBUTE_TYPE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
             <label><span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-gray-400">واحد</span><select value={unit} onChange={(event) => setUnit(Number(event.target.value))} className={inputClasses}>{ATTRIBUTE_UNIT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-            <button disabled={loading || !title.trim()} className="min-h-11 rounded-lg bg-primary-600 px-5 text-sm font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50">ایجاد</button>
+            <button disabled={loading || !title.trim() || (type === AttributeType.SingleSelect && !!getOptionsError(options))} className="min-h-11 rounded-lg bg-primary-600 px-5 text-sm font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50">ایجاد</button>
+            {type === AttributeType.SingleSelect && <div className="md:col-span-4"><OptionsEditor idPrefix="create-options" options={options} onChange={setOptions} /></div>}
           </div>
         </form>
       )}
@@ -140,11 +208,12 @@ export default function AttributesPage() {
             {filteredAttributes.map((attribute) => (
               <li key={attribute.id}>
                 {editingId === attribute.id ? (
-                  <form onSubmit={(event) => { event.preventDefault(); void handleUpdate(attribute.id); }} className="grid gap-3 bg-primary-50/40 p-4 md:grid-cols-[minmax(0,1fr)_10rem_10rem_auto] md:items-center dark:bg-primary-950/10">
+                   <form onSubmit={(event) => { event.preventDefault(); void handleUpdate(attribute.id); }} className="grid gap-3 bg-primary-50/40 p-4 md:grid-cols-[minmax(0,1fr)_10rem_10rem_auto] md:items-center dark:bg-primary-950/10">
                     <input autoFocus value={editTitle} onChange={(event) => setEditTitle(event.target.value)} className={inputClasses} />
                     <select value={editType} onChange={(event) => setEditType(Number(event.target.value))} className={inputClasses}>{ATTRIBUTE_TYPE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
                     <select value={editUnit} onChange={(event) => setEditUnit(Number(event.target.value))} className={inputClasses}>{ATTRIBUTE_UNIT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
-                    <div className="flex justify-end gap-1"><button disabled={loading || !editTitle.trim()} className="flex size-10 items-center justify-center rounded-lg bg-primary-600 text-white disabled:opacity-50" aria-label="ذخیره ویژگی"><span className="material-symbols-outlined text-xl">check</span></button><button type="button" onClick={() => setEditingId(null)} className="flex size-10 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="لغو ویرایش"><span className="material-symbols-outlined text-xl">close</span></button></div>
+                     <div className="flex justify-end gap-1"><button disabled={loading || !editTitle.trim() || (editType === AttributeType.SingleSelect && !!getOptionsError(editOptions))} className="flex size-10 items-center justify-center rounded-lg bg-primary-600 text-white disabled:opacity-50" aria-label="ذخیره ویژگی"><span className="material-symbols-outlined text-xl">check</span></button><button type="button" onClick={() => setEditingId(null)} className="flex size-10 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="لغو ویرایش"><span className="material-symbols-outlined text-xl">close</span></button></div>
+                     {editType === AttributeType.SingleSelect && <div className="md:col-span-4"><OptionsEditor idPrefix={`edit-options-${attribute.id}`} options={editOptions} onChange={setEditOptions} /></div>}
                   </form>
                 ) : (
                   <div className="grid gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_10rem_10rem_6rem] md:items-center md:px-5">

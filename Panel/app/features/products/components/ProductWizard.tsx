@@ -66,6 +66,7 @@ interface VariantErrors {
 interface WizardValidation {
   discount?: string;
   variants?: string;
+  attributeErrors: Record<number, string>;
   variantErrors: Record<string, VariantErrors>;
 }
 
@@ -136,6 +137,18 @@ function AttributeValueField({ attribute, value, onChange }: AttributeValueField
 
   if (attribute.attributeType === AttributeType.Bool) {
     return <select value={value} onChange={(event) => onChange(event.target.value)} className={inputClasses}><option value="">انتخاب کنید</option><option value="true">بله</option><option value="false">خیر</option></select>;
+  }
+
+  if (attribute.attributeType === AttributeType.SingleSelect) {
+    const options = attribute.options ?? [];
+    const isStale = value !== "" && !options.includes(value);
+    return (
+      <select value={value} onChange={(event) => onChange(event.target.value)} className={inputClasses} aria-invalid={isStale}>
+        <option value="">انتخاب کنید (اختیاری)</option>
+        {isStale && <option value={value} disabled>مقدار نامعتبر: {value}</option>}
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
+    );
   }
 
   if (attribute.attributeType === AttributeType.LongText) {
@@ -316,7 +329,15 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
   };
 
   const validation = useMemo<WizardValidation>(() => {
-    const result: WizardValidation = { variantErrors: {} };
+    const result: WizardValidation = { attributeErrors: {}, variantErrors: {} };
+
+    attributes.forEach((attribute) => {
+      if (attribute.attributeType !== AttributeType.SingleSelect) return;
+      const value = attributeValues[attribute.attributeId] ?? "";
+      if (value !== "" && !(attribute.options ?? []).includes(value)) {
+        result.attributeErrors[attribute.attributeId] = "مقدار قبلی دیگر در گزینه‌های این ویژگی وجود ندارد. یک گزینه معتبر انتخاب کنید یا مقدار را خالی بگذارید.";
+      }
+    });
 
     if (productVariants.length === 0) {
       result.variants = "حداقل یک تنوع برای محصول لازم است.";
@@ -404,11 +425,12 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
     }
 
     return result;
-  }, [productVariants, discount]);
+  }, [attributeValues, attributes, productVariants, discount]);
 
   const hasValidationErrors =
     !!validation.discount ||
     !!validation.variants ||
+    Object.keys(validation.attributeErrors).length > 0 ||
     Object.keys(validation.variantErrors).length > 0;
 
   const buildVariantsPayload = (): ProductCreateInput["variants"] =>
@@ -440,10 +462,12 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
         discount: discount.trim() === "" ? 0 : Number(discount),
         categoryId,
         productBrandId,
-        attributes: attributes.map((attribute) => ({
-          attributeId: attribute.attributeId,
-          value: attributeValues[attribute.attributeId]?.trim() ?? "",
-        })),
+        attributes: attributes
+          .map((attribute) => ({
+            attributeId: attribute.attributeId,
+            value: attributeValues[attribute.attributeId]?.trim() ?? "",
+          }))
+          .filter((attribute) => attribute.value !== ""),
         variants: buildVariantsPayload(),
       };
       if (editingProductId !== undefined) {
@@ -1023,10 +1047,11 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
                  <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
                    <div className="flex items-center gap-2"><span className="material-symbols-outlined text-primary-600 dark:text-primary-400">tune</span><h4 className="font-semibold text-gray-900 dark:text-white">مشخصات</h4></div>
                    <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                     {attributes.map((attribute) => (
-                       <label key={attribute.attributeId}><span className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{attribute.attributeTitle ?? `ویژگی ${attribute.attributeId}`}</span>
-                         <AttributeValueField attribute={attribute} value={attributeValues[attribute.attributeId] ?? ""} onChange={(value) => setAttributeValues((values) => ({ ...values, [attribute.attributeId]: value }))} />
-                       </label>
+                      {attributes.map((attribute) => (
+                        <label key={attribute.attributeId}><span className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{attribute.attributeTitle ?? `ویژگی ${attribute.attributeId}`}</span>
+                          <AttributeValueField attribute={attribute} value={attributeValues[attribute.attributeId] ?? ""} onChange={(value) => setAttributeValues((values) => ({ ...values, [attribute.attributeId]: value }))} />
+                          {validation.attributeErrors[attribute.attributeId] && <span role="alert" className={errorTextClasses}>{validation.attributeErrors[attribute.attributeId]}</span>}
+                        </label>
                     ))}
                   </div>
                 </div>

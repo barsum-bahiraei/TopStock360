@@ -25,6 +25,7 @@ interface CategoryStore {
   fetchCategoryAttributes: (categoryId: number) => Promise<void>;
   addAttributeToCategory: (input: CategoryAttributeAddInput) => Promise<void>;
   removeCategoryAttribute: (categoryId: number, id: number) => Promise<void>;
+  clearCategoryAttributes: () => void;
 }
 
 export const useCategoryStore = create<CategoryStore>((set, get) => ({
@@ -34,6 +35,11 @@ export const useCategoryStore = create<CategoryStore>((set, get) => ({
   error: null,
   attributesLoading: false,
   attributesError: null,
+
+  clearCategoryAttributes: () => {
+    categoryApi.clearCategoryAttributesCache();
+    set({ categoryAttributes: {} });
+  },
 
   fetchCategories: async () => {
     if (get().loading) return;

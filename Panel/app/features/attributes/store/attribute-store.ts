@@ -3,6 +3,7 @@ import { attributeApi } from "../api/attribute-api";
 import type { AttributeCreateInput } from "../models/input/attribute-create-input";
 import type { AttributeListOutput } from "../models/output/attribute-list-output";
 import type { AttributeUpdateInput } from "../models/input/attribute-update-input";
+import { useCategoryStore } from "~/features/categories/store/category-store";
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
@@ -43,6 +44,7 @@ export const useAttributeStore = create<AttributeStore>((set, get) => ({
         attributes: [...state.attributes, attribute],
         loading: false,
       }));
+      useCategoryStore.getState().clearCategoryAttributes();
       return true;
     } catch (error) {
       set({ error: getErrorMessage(error), loading: false });
@@ -53,13 +55,14 @@ export const useAttributeStore = create<AttributeStore>((set, get) => ({
   updateAttribute: async (id, input) => {
     set({ loading: true, error: null });
     try {
-      await attributeApi.update(id, input);
+      const updatedAttribute = await attributeApi.update(id, input);
       set((state) => ({
         attributes: state.attributes.map((attribute) =>
-          attribute.id === id ? { ...attribute, ...input } : attribute
+          attribute.id === id ? updatedAttribute : attribute
         ),
         loading: false,
       }));
+      useCategoryStore.getState().clearCategoryAttributes();
       return true;
     } catch (error) {
       set({ error: getErrorMessage(error), loading: false });
@@ -75,6 +78,7 @@ export const useAttributeStore = create<AttributeStore>((set, get) => ({
         attributes: state.attributes.filter((attribute) => attribute.id !== id),
         loading: false,
       }));
+      useCategoryStore.getState().clearCategoryAttributes();
       return true;
     } catch (error) {
       set({ error: getErrorMessage(error), loading: false });

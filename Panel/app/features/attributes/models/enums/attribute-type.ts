@@ -9,6 +9,7 @@ export enum AttributeType {
   Url = 7,
   Email = 8,
   Phone = 9,
+  SingleSelect = 10,
 }
 
 export const ATTRIBUTE_TYPE_OPTIONS: { value: AttributeType; label: string }[] = [
@@ -22,6 +23,7 @@ export const ATTRIBUTE_TYPE_OPTIONS: { value: AttributeType; label: string }[] =
   { value: AttributeType.Url, label: "آدرس اینترنتی" },
   { value: AttributeType.Email, label: "ایمیل" },
   { value: AttributeType.Phone, label: "تلفن" },
+  { value: AttributeType.SingleSelect, label: "انتخاب از فهرست" },
 ];
 
 export function getAttributeTypeLabel(type: AttributeType): string {
