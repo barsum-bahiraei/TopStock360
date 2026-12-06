@@ -7,17 +7,12 @@ using Store.Domain.Sellers.Models.Output;
 namespace Store.Service.EntityService;
 
 internal class SellerReportingService(
-    ISellerRepository sellerRepository,
     IInvoiceRepository invoiceRepository,
     IProductRepository productRepository)
 {
     public async Task<Result<SellerDashboardOutput>> DashboardAsync(int userId, SellerDashboardInput input,
         CancellationToken cancellation)
     {
-        var (sellerIds, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<SellerDashboardOutput>.Failure(sellerError);
-
         var dateError = ValidateDateRange(input.From, input.To);
         if (dateError != null)
             return Result<SellerDashboardOutput>.Failure(dateError);
@@ -31,10 +26,10 @@ internal class SellerReportingService(
 
         foreach (var invoice in successfulInvoices)
         {
-            var items = GetSellerItems(invoice, sellerIds);
+            var items = GetSellerItems(invoice, userId);
             totalSales += GetItemsAmount(items);
             itemsSoldCount += items.Sum(x => x.ProductCount);
-            discountAmount += GetSellerDiscountShare(invoice, sellerIds);
+            discountAmount += GetSellerDiscountShare(invoice, userId);
         }
 
         var output = new SellerDashboardOutput
@@ -56,10 +51,6 @@ internal class SellerReportingService(
     public async Task<Result<List<SellerSalesChartOutput>>> SalesChartAsync(int userId,
         SellerSalesChartInput input, CancellationToken cancellation)
     {
-        var (sellerIds, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<List<SellerSalesChartOutput>>.Failure(sellerError);
-
         if (!Enum.IsDefined(input.GroupBy))
             return Result<List<SellerSalesChartOutput>>.Failure("نحوه گروه‌بندی نامعتبر است");
 
@@ -74,7 +65,7 @@ internal class SellerReportingService(
             .SelectMany(invoice =>
             {
                 var key = GetSalesChartGroupKey(invoice.CreatedAt, input.GroupBy);
-                return GetSellerItems(invoice, sellerIds).Select(item => new
+                return GetSellerItems(invoice, userId).Select(item => new
                 {
                     Key = key,
                     InvoiceId = invoice.Id,
@@ -99,10 +90,6 @@ internal class SellerReportingService(
     public async Task<Result<SellerTopProductsOutput>> TopProductsAsync(int userId,
         SellerTopProductsInput input, CancellationToken cancellation)
     {
-        var (sellerIds, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<SellerTopProductsOutput>.Failure(sellerError);
-
         var dateError = ValidateDateRange(input.From, input.To);
         if (dateError != null)
             return Result<SellerTopProductsOutput>.Failure(dateError);
@@ -114,7 +101,7 @@ internal class SellerReportingService(
 
         var items = invoices
             .Where(IsSuccessfulOrder)
-            .SelectMany(invoice => GetSellerItems(invoice, sellerIds)
+            .SelectMany(invoice => GetSellerItems(invoice, userId)
                 .Select(item => new
                 {
                     item.ProductId,
@@ -150,10 +137,6 @@ internal class SellerReportingService(
     public async Task<Result<SellerTopVariantsOutput>> TopVariantsAsync(int userId,
         SellerTopVariantsInput input, CancellationToken cancellation)
     {
-        var (sellerIds, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<SellerTopVariantsOutput>.Failure(sellerError);
-
         var dateError = ValidateDateRange(input.From, input.To);
         if (dateError != null)
             return Result<SellerTopVariantsOutput>.Failure(dateError);
@@ -165,7 +148,7 @@ internal class SellerReportingService(
 
         var items = invoices
             .Where(IsSuccessfulOrder)
-            .SelectMany(invoice => GetSellerItems(invoice, sellerIds)
+            .SelectMany(invoice => GetSellerItems(invoice, userId)
                 .Select(item => new
                 {
                     item.ProductVariantId,
@@ -223,10 +206,6 @@ internal class SellerReportingService(
     public async Task<Result<List<SellerOrderStatusListOutput>>> OrderStatusesAsync(int userId,
         SellerOrderStatusesInput input, CancellationToken cancellation)
     {
-        var (_, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<List<SellerOrderStatusListOutput>>.Failure(sellerError);
-
         var dateError = ValidateDateRange(input.From, input.To);
         if (dateError != null)
             return Result<List<SellerOrderStatusListOutput>>.Failure(dateError);
@@ -247,10 +226,6 @@ internal class SellerReportingService(
     public async Task<Result<SellerLowStockOutput>> LowStockAsync(int userId, SellerLowStockInput input,
         CancellationToken cancellation)
     {
-        var (_, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<SellerLowStockOutput>.Failure(sellerError);
-
         if (input.Threshold < 0)
             return Result<SellerLowStockOutput>.Failure("آستانه نمی‌تواند منفی باشد");
 
@@ -301,10 +276,6 @@ internal class SellerReportingService(
     public async Task<Result<SellerProductsWithoutSalesOutput>> ProductsWithoutSalesAsync(int userId,
         SellerProductsWithoutSalesInput input, CancellationToken cancellation)
     {
-        var (sellerIds, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<SellerProductsWithoutSalesOutput>.Failure(sellerError);
-
         var dateError = ValidateDateRange(input.From, input.To);
         if (dateError != null)
             return Result<SellerProductsWithoutSalesOutput>.Failure(dateError);
@@ -316,7 +287,7 @@ internal class SellerReportingService(
 
         var soldProductIds = invoices
             .Where(IsSuccessfulOrder)
-            .SelectMany(invoice => GetSellerItems(invoice, sellerIds))
+            .SelectMany(invoice => GetSellerItems(invoice, userId))
             .Select(x => x.ProductId)
             .ToHashSet();
 
@@ -347,10 +318,6 @@ internal class SellerReportingService(
     public async Task<Result<List<SellerCategorySalesOutput>>> CategorySalesAsync(int userId,
         SellerCategorySalesInput input, CancellationToken cancellation)
     {
-        var (sellerIds, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<List<SellerCategorySalesOutput>>.Failure(sellerError);
-
         var dateError = ValidateDateRange(input.From, input.To);
         if (dateError != null)
             return Result<List<SellerCategorySalesOutput>>.Failure(dateError);
@@ -359,7 +326,7 @@ internal class SellerReportingService(
 
         var result = invoices
             .Where(IsSuccessfulOrder)
-            .SelectMany(invoice => GetSellerItems(invoice, sellerIds)
+            .SelectMany(invoice => GetSellerItems(invoice, userId)
                 .Select(item => new
                 {
                     invoice.Id,
@@ -387,10 +354,6 @@ internal class SellerReportingService(
     public async Task<Result<List<SellerDiscountStatisticsOutput>>> DiscountStatisticsAsync(int userId,
         SellerDiscountStatisticsInput input, CancellationToken cancellation)
     {
-        var (sellerIds, sellerError) = await GetSellerIdsAsync(userId, cancellation);
-        if (sellerError != null)
-            return Result<List<SellerDiscountStatisticsOutput>>.Failure(sellerError);
-
         var dateError = ValidateDateRange(input.From, input.To);
         if (dateError != null)
             return Result<List<SellerDiscountStatisticsOutput>>.Failure(dateError);
@@ -406,23 +369,14 @@ internal class SellerReportingService(
                 DiscountCodeId = group.Key,
                 Code = group.First().DiscountCode!.Code,
                 UsageCount = group.Count(),
-                DiscountAmount = group.Sum(x => GetSellerDiscountShare(x, sellerIds)),
-                SalesAmount = group.Sum(x => GetItemsAmount(GetSellerItems(x, sellerIds)))
+                DiscountAmount = group.Sum(x => GetSellerDiscountShare(x, userId)),
+                SalesAmount = group.Sum(x => GetItemsAmount(GetSellerItems(x, userId)))
             })
             .OrderByDescending(x => x.UsageCount)
             .ThenBy(x => x.DiscountCodeId)
             .ToList();
 
         return Result<List<SellerDiscountStatisticsOutput>>.Success(result);
-    }
-
-    private async Task<(HashSet<int> SellerIds, string? Error)> GetSellerIdsAsync(int userId,
-        CancellationToken cancellation)
-    {
-        var sellers = await sellerRepository.ListAsync(userId, cancellation);
-        if (sellers.Count == 0)
-            return (new HashSet<int>(), "فروشنده یافت نشد");
-        return (sellers.Select(x => x.Id).ToHashSet(), null);
     }
 
     private static string? ValidateDateRange(DateTime? from, DateTime? to)
@@ -439,13 +393,13 @@ internal class SellerReportingService(
             or PaymentStatusEnum.Shipping
             or PaymentStatusEnum.Delivered;
 
-    private static List<InvoiceItemEntity> GetSellerItems(InvoiceEntity invoice, HashSet<int> sellerIds) =>
-        invoice.InvoiceItems.Where(x => sellerIds.Contains(x.Product.SellerId)).ToList();
+    private static List<InvoiceItemEntity> GetSellerItems(InvoiceEntity invoice, int userId) =>
+        invoice.InvoiceItems.Where(x => x.Product.UserId == userId).ToList();
 
     private static decimal GetItemsAmount(IEnumerable<InvoiceItemEntity> items) =>
         items.Sum(x => x.ProductPrice * x.ProductCount);
 
-    private static decimal GetSellerDiscountShare(InvoiceEntity invoice, HashSet<int> sellerIds)
+    private static decimal GetSellerDiscountShare(InvoiceEntity invoice, int userId)
     {
         var subtotal = invoice.InvoiceItems.Sum(x => x.ProductPrice * x.ProductCount);
         if (subtotal <= 0)
@@ -455,7 +409,7 @@ internal class SellerReportingService(
         if (payment == null || payment.Amount >= subtotal)
             return 0;
 
-        var sellerAmount = GetItemsAmount(GetSellerItems(invoice, sellerIds));
+        var sellerAmount = GetItemsAmount(GetSellerItems(invoice, userId));
         var invoiceDiscount = subtotal - payment.Amount;
         return decimal.Round(sellerAmount / subtotal * invoiceDiscount, 2, MidpointRounding.AwayFromZero);
     }

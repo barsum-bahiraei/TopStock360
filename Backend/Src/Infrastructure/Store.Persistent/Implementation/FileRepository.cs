@@ -114,10 +114,6 @@ public class FileRepository(StoreDbContext context) : IFileRepository
         {
             TableNameEnum.Products => await context.Products
                 .Where(x => x.Id == targetId)
-                .Select(x => (int?)x.Seller.UserId)
-                .FirstOrDefaultAsync(cancellationToken),
-            TableNameEnum.Sellers => await context.Sellers
-                .Where(x => x.Id == targetId)
                 .Select(x => (int?)x.UserId)
                 .FirstOrDefaultAsync(cancellationToken),
             _ => null

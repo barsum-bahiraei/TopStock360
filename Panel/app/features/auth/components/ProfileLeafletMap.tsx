@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import type { SellerLocationMapProps } from "./SellerLocationMap";
+import type { ProfileLocationMapProps } from "./ProfileLocationMap";
 
 const defaultCenter: [number, number] = [20, 0];
 
-function LocationPicker({ onChange, readOnly }: Pick<SellerLocationMapProps, "onChange" | "readOnly">) {
+function LocationPicker({ onChange, readOnly }: Pick<ProfileLocationMapProps, "onChange" | "readOnly">) {
   useMapEvents({
     click(event) {
       if (!readOnly) onChange(event.latlng.lat, event.latlng.lng);
@@ -15,7 +15,7 @@ function LocationPicker({ onChange, readOnly }: Pick<SellerLocationMapProps, "on
   return null;
 }
 
-function MapView({ latitude, longitude }: Pick<SellerLocationMapProps, "latitude" | "longitude">) {
+function MapView({ latitude, longitude }: Pick<ProfileLocationMapProps, "latitude" | "longitude">) {
   const map = useMap();
 
   useEffect(() => {
@@ -25,7 +25,7 @@ function MapView({ latitude, longitude }: Pick<SellerLocationMapProps, "latitude
   return null;
 }
 
-export function SellerLeafletMap({ latitude, longitude, onChange, readOnly }: SellerLocationMapProps) {
+export function ProfileLeafletMap({ latitude, longitude, onChange, readOnly }: ProfileLocationMapProps) {
   const hasLocation = latitude !== null && longitude !== null;
   const center: [number, number] = hasLocation ? [latitude, longitude] : defaultCenter;
 

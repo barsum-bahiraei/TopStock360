@@ -1,20 +1,20 @@
 import { useEffect, useState, type ComponentType } from "react";
 
-export interface SellerLocationMapProps {
+export interface ProfileLocationMapProps {
   latitude: number | null;
   longitude: number | null;
   onChange: (latitude: number, longitude: number) => void;
   readOnly?: boolean;
 }
 
-export function SellerLocationMap(props: SellerLocationMapProps) {
-  const [Map, setMap] = useState<ComponentType<SellerLocationMapProps> | null>(null);
+export function ProfileLocationMap(props: ProfileLocationMapProps) {
+  const [Map, setMap] = useState<ComponentType<ProfileLocationMapProps> | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    void import("./SellerLeafletMap").then(({ SellerLeafletMap }) => {
-      if (active) setMap(() => SellerLeafletMap);
+    void import("./ProfileLeafletMap").then(({ ProfileLeafletMap }) => {
+      if (active) setMap(() => ProfileLeafletMap);
     });
 
     return () => {

@@ -5,8 +5,6 @@ import { brandApi } from "~/features/brands/api/brand-api";
 import type { Brand } from "~/features/brands/models/brand";
 import { categoryApi } from "~/features/categories/api/category-api";
 import type { CategoryListOutput } from "~/features/categories/models/output/category-list-output";
-import { sellerApi } from "~/features/sellers/api/seller-api";
-import type { SellerListOutput } from "~/features/sellers/models/seller";
 import { ProductWizard } from "../components/ProductWizard";
 import type { ProductListOutput, ProductListParams } from "../models/product";
 import { useProductStore } from "../store/product-store";
@@ -35,21 +33,18 @@ export default function ProductsPage() {
   const [filterName, setFilterName] = useState("");
   const [filterCategoryId, setFilterCategoryId] = useState<number | "">("");
   const [filterProductBrandId, setFilterProductBrandId] = useState<number | "">("");
-  const [filterSellerId, setFilterSellerId] = useState<number | "">("");
   const [filterMinPrice, setFilterMinPrice] = useState("");
   const [filterMaxPrice, setFilterMaxPrice] = useState("");
   const [filterIsAvailable, setFilterIsAvailable] = useState<string>("");
 
   const [categories, setCategories] = useState<CategoryListOutput[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
-  const [sellers, setSellers] = useState<SellerListOutput[]>([]);
 
   const buildParams = (): ProductListParams => {
     const params: ProductListParams = {};
     if (filterName.trim()) params.name = filterName.trim();
     if (filterCategoryId !== "") params.categoryId = filterCategoryId;
     if (filterProductBrandId !== "") params.productBrandId = filterProductBrandId;
-    if (filterSellerId !== "") params.sellerId = filterSellerId;
     if (filterMinPrice !== "") params.minPrice = Number(filterMinPrice);
     if (filterMaxPrice !== "") params.maxPrice = Number(filterMaxPrice);
     if (filterIsAvailable !== "") params.isAvailable = filterIsAvailable === "true";
@@ -64,7 +59,6 @@ export default function ProductsPage() {
     setFilterName("");
     setFilterCategoryId("");
     setFilterProductBrandId("");
-    setFilterSellerId("");
     setFilterMinPrice("");
     setFilterMaxPrice("");
     setFilterIsAvailable("");
@@ -133,15 +127,14 @@ export default function ProductsPage() {
 
   useEffect(() => {
     if (filterOpen) {
-      Promise.all([categoryApi.list(), brandApi.list(), sellerApi.list()]).then(([cats, brandItems, sells]) => {
+      Promise.all([categoryApi.list(), brandApi.list()]).then(([cats, brandItems]) => {
         setCategories(cats);
         setBrands(brandItems);
-        setSellers(sells);
       });
     }
   }, [filterOpen]);
 
-  const hasActiveFilters = filterName || filterCategoryId !== "" || filterProductBrandId !== "" || filterSellerId !== "" || filterMinPrice || filterMaxPrice || filterIsAvailable !== "";
+  const hasActiveFilters = filterName || filterCategoryId !== "" || filterProductBrandId !== "" || filterMinPrice || filterMaxPrice || filterIsAvailable !== "";
 
   const pricePercentageValue = Number(pricePercentage);
   const canApplyPrice =
@@ -219,15 +212,6 @@ export default function ProductsPage() {
               </select>
             </label>
             <label>
-              <span className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">فروشنده</span>
-              <select value={filterSellerId} onChange={(e) => setFilterSellerId(e.target.value ? Number(e.target.value) : "")} className={inputClasses}>
-                <option value="">همه فروشندگان</option>
-                {sellers.map((seller) => (
-                  <option key={seller.id} value={seller.id}>{seller.name}</option>
-                ))}
-              </select>
-            </label>
-            <label>
               <span className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">قیمت از</span>
               <input type="number" min="0" value={filterMinPrice} onChange={(e) => setFilterMinPrice(e.target.value)} placeholder="حداقل قیمت" className={inputClasses} />
             </label>
@@ -272,11 +256,10 @@ export default function ProductsPage() {
       )}
 
       <section className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-        <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_7rem_7rem_6rem_5rem_6rem] border-b border-gray-200 bg-gray-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500 lg:grid dark:border-gray-800 dark:bg-gray-950 dark:text-gray-400 gap-3">
+        <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_7rem_6rem_5rem_6rem] border-b border-gray-200 bg-gray-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500 lg:grid dark:border-gray-800 dark:bg-gray-950 dark:text-gray-400 gap-3">
           <span></span>
           <span>نام</span>
           <span>دسته‌بندی</span>
-          <span>فروشنده</span>
           <span className="text-center">قیمت</span>
           <span className="text-center">موجود</span>
           <span className="text-center">عملیات</span>
@@ -296,7 +279,7 @@ export default function ProductsPage() {
         ) : (
           <ul className="divide-y divide-gray-200 dark:divide-gray-800">
             {products.map((product) => (
-              <li key={product.id} className="p-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-950 lg:grid lg:grid-cols-[2.5rem_minmax(0,1fr)_7rem_7rem_6rem_5rem_6rem] lg:items-center lg:gap-3 lg:px-5 lg:py-3">
+              <li key={product.id} className="p-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-950 lg:grid lg:grid-cols-[2.5rem_minmax(0,1fr)_7rem_6rem_5rem_6rem] lg:items-center lg:gap-3 lg:px-5 lg:py-3">
                 <div className="lg:hidden">
                   <div className="flex items-start gap-3">
                     <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
@@ -312,8 +295,7 @@ export default function ProductsPage() {
                   </div>
                   <dl className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-gray-50 p-3 text-xs dark:bg-gray-800/50">
                     <div><dt className="text-gray-400">دسته‌بندی</dt><dd className="mt-1 font-semibold text-gray-700 dark:text-gray-200">{product.categoryTitle}</dd></div>
-                    <div><dt className="text-gray-400">فروشنده</dt><dd className="mt-1 font-semibold text-gray-700 dark:text-gray-200">{product.seller.name}</dd></div>
-                    <div className="col-span-2"><dt className="text-gray-400">قیمت</dt><dd className="mt-1 text-base font-black text-primary-600 dark:text-primary-400">{formatPrice(product.price)} تومان</dd></div>
+                    <div><dt className="text-gray-400">قیمت</dt><dd className="mt-1 text-base font-black text-primary-600 dark:text-primary-400">{formatPrice(product.price)} تومان</dd></div>
                   </dl>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <button onClick={() => { setEditingProduct(product); setWizardOpen(true); }} disabled={submitting} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary-200 text-sm font-semibold text-primary-700 disabled:opacity-50 dark:border-primary-800 dark:text-primary-300"><span className="material-symbols-outlined text-lg">edit</span>ویرایش</button>
@@ -332,7 +314,6 @@ export default function ProductsPage() {
                   {product.shortDescription && <p className="mt-0.5 truncate text-xs text-gray-400">{product.shortDescription}</p>}
                 </div>
                 <span className="hidden truncate text-sm text-gray-600 lg:block dark:text-gray-300">{product.categoryTitle}</span>
-                <span className="hidden truncate text-sm text-gray-600 lg:block dark:text-gray-300">{product.seller.name}</span>
                 <div className="hidden text-center lg:block">
                   <span className="text-sm font-semibold text-gray-900 dark:text-white">{formatPrice(product.price)}</span>
                 </div>

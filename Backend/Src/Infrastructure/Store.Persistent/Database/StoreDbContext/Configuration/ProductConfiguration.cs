@@ -20,9 +20,9 @@ public class ProductConfiguration : IEntityTypeConfiguration<ProductEntity>
             .WithMany(x => x.Products)
             .HasForeignKey(x => x.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Seller)
+        builder.HasOne(x => x.User)
             .WithMany(x => x.Products)
-            .HasForeignKey(x => x.SellerId)
+            .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.ProductBrand)
             .WithMany(x => x.Products)

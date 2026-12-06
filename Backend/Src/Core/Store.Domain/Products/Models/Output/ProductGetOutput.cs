@@ -16,7 +16,6 @@ public class ProductGetOutput
     public string CategoryTitle { get; set; }
     public ProductBrandGetOutput? Brand { get; set; }
     public bool IsAvailable { get; set; }
-    public ProductSellerGetOutput Seller { get; set; }
     public List<ProductImageGetOutput>? Images { get; set; }
     public List<ProductAttributeGetOutput> Attributes { get; set; }
     public List<ProductCombinationOutput> Variants { get; set; }
@@ -40,10 +39,4 @@ public class ProductImageGetOutput
     public bool IsMain { get; set; }
     public int? DisplayOrder { get; set; }
     public FileTypeEnum FileType { get; set; }
-}
-
-public class ProductSellerGetOutput
-{
-    public int Id { get; set; }
-    public string Name { get; set; }
 }

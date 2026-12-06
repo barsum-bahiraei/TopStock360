@@ -19,7 +19,6 @@ const navItems: NavItem[] = [
   { to: "/orders-attention", label: "سفارش‌های نیازمند اقدام", icon: "pending_actions" },
   { to: "/products", label: "محصولات", icon: "inventory_2" },
   { to: "/brands", label: "برندها", icon: "branding_watermark" },
-  { to: "/sellers", label: "فروشندگان", icon: "storefront" },
   { to: "/attributes", label: "ویژگی‌ها", icon: "list_alt" },
   { to: "/categories", label: "دسته‌بندی‌ها", icon: "folder" },
   { to: "/roles", label: "نقش‌ها", icon: "admin_panel_settings" },

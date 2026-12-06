@@ -7,7 +7,6 @@ public class ProductUpdateInput
     public string? LongDescription { get; set; }
     public decimal Discount { get; set; }
     public int CategoryId { get; set; }
-    public int SellerId { get; set; }
     public int? ProductBrandId { get; set; }
     public List<ProductAttributeUpdateInput> Attributes { get; set; }
     public List<ProductCombinationUpdateInput> Variants { get; set; }

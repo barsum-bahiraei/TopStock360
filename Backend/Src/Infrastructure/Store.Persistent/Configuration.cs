@@ -9,7 +9,6 @@ using Store.Domain.Files;
 using Store.Domain.Invoices;
 using Store.Domain.Locations;
 using Store.Domain.Products;
-using Store.Domain.Sellers;
 using Store.Persistent.Database.StoreDbContext;
 using Store.Persistent.Implementation;
 using Store.Persistent.Storage.Minio;
@@ -30,7 +29,6 @@ public static class Configuration
         services.AddScoped<IAttributeRepository, AttributeRepository>();
         services.AddScoped<IFileRepository, FileRepository>();
         services.AddScoped<IAccountRepository, AccountRepository>();
-        services.AddScoped<ISellerRepository, SellerRepository>();
         services.AddScoped<IInvoiceRepository, InvoiceRepository>();
         services.AddScoped<ILocationRepository, LocationRepository>();
         services.AddScoped<IMinioStorage, MinioStorage>();

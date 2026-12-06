@@ -9,7 +9,6 @@ export default [
     route("dashboard", "features/seller-dashboard/pages/SellerDashboardPage.tsx"),
     route("orders-attention", "features/seller-dashboard/pages/OrdersAttentionPage.tsx"),
     route("brands", "features/brands/pages/BrandsPage.tsx"),
-    route("sellers", "features/sellers/pages/SellersPage.tsx"),
     route("attributes", "features/attributes/pages/AttributesPage.tsx"),
     route("categories", "features/categories/pages/CategoriesPage.tsx"),
     route("roles", "features/access/pages/RolesPage.tsx"),

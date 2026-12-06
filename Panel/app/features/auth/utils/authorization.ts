@@ -1,7 +1,7 @@
 import { UserRole, type AccountUser } from "~/features/auth/models/account";
 
 const ownerRoutes = ["/attributes", "/categories", "/roles", "/users", "/discount-codes", "/brands"];
-const sellerRoutes = ["/dashboard", "/products", "/sellers", "/orders-attention", "/discount-codes", "/brands"];
+const sellerRoutes = ["/dashboard", "/products", "/orders-attention", "/discount-codes", "/brands"];
 const sharedRoutes = ["/profile"];
 
 function matchesRoute(pathname: string, routes: string[]) {

@@ -8,7 +8,6 @@ using Store.Domain.Files;
 using Store.Domain.Invoices;
 using Store.Domain.Locations;
 using Store.Domain.Products;
-using Store.Domain.Sellers;
 
 namespace Store.Persistent.Database.StoreDbContext;
 
@@ -33,7 +32,6 @@ public class StoreDbContext : DbContext
     public DbSet<RoleEntity> Roles { get; set; }
     public DbSet<UserRoleEntity> UserRoles { get; set; }
     public DbSet<RoleAccessEntity> RoleAccess { get; set; }
-    public DbSet<SellerEntity> Sellers { get; set; }
     public DbSet<InvoiceEntity> Invoices { get; set; }
     public DbSet<CartEntity> Carts { get; set; }
     public DbSet<InvoiceItemEntity> InvoiceItems { get; set; }

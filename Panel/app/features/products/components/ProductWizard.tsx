@@ -7,8 +7,6 @@ import { categoryApi } from "~/features/categories/api/category-api";
 import type { CategoryListOutput } from "~/features/categories/models/output/category-list-output";
 import { brandApi } from "~/features/brands/api/brand-api";
 import type { Brand } from "~/features/brands/models/brand";
-import { sellerApi } from "~/features/sellers/api/seller-api";
-import type { SellerListOutput } from "~/features/sellers/models/seller";
 import { createClientId } from "~/shared/utils/create-client-id";
 import { unescapeHtmlEntities } from "~/shared/utils/unescape-html-entities";
 import { RichTextEditor } from "~/components/common/rich-text-editor";
@@ -20,7 +18,6 @@ import type {
 } from "../models/product";
 import { useProductStore } from "../store/product-store";
 import { resolveProductImageUrl } from "../utils/resolve-product-image-url";
-import { SellerPickerModal } from "./SellerPickerModal";
 
 interface ProductWizardProps {
   product?: ProductListOutput;
@@ -204,11 +201,9 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
   const isEditing = editingProductId !== undefined;
   const [step, setStep] = useState(isEditing ? 1 : 0);
   const [categories, setCategories] = useState<CategoryListOutput[]>([]);
-  const [sellers, setSellers] = useState<SellerListOutput[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [attributes, setAttributes] = useState<ProductAttributeDefinition[]>([]);
   const [categoryId, setCategoryId] = useState<number | null>(null);
-  const [sellerId, setSellerId] = useState<number | null>(null);
   const [productBrandId, setProductBrandId] = useState<number | null>(null);
   const [title, setTitle] = useState("");
   const [shortDescription, setShortDescription] = useState("");
@@ -233,7 +228,6 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<number>>(new Set());
-  const [sellerModalOpen, setSellerModalOpen] = useState(false);
   const [variantConfirmIndex, setVariantConfirmIndex] = useState<number | null>(null);
   const [bulkPrice, setBulkPrice] = useState("");
   const [bulkStock, setBulkStock] = useState("");
@@ -244,16 +238,13 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
     const request = isEditing
       ? Promise.all([
           categoryApi.list(),
-          sellerApi.list(),
           brandApi.list(),
           getProduct(editingProductId),
-        ]).then(([list, sellerList, brandList, details]) => {
+        ]).then(([list, brandList, details]) => {
           if (!active) return;
           setCategories(list);
-          setSellers(sellerList);
           setBrands(brandList);
           setCategoryId(details.categoryId);
-          setSellerId(details.seller.id);
           setProductBrandId(details.brand?.id ?? null);
           setTitle(details.name);
           setShortDescription(details.shortDescription ?? "");
@@ -283,13 +274,11 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
           setImageOrder((details.images ?? []).map((image) => `existing:${image.id}`));
           setMainExistingId(details.images?.find((image) => image.isMain)?.id ?? null);
         })
-      : Promise.all([categoryApi.list(), sellerApi.list(), brandApi.list()]).then(
-          ([list, sellerList, brandList]) => {
+      : Promise.all([categoryApi.list(), brandApi.list()]).then(
+          ([list, brandList]) => {
           if (!active) return;
           setCategories(list);
-          setSellers(sellerList);
           setBrands(brandList);
-          setSellerId(sellerList[0]?.id ?? null);
           setProductBrandId(null);
         }
       );
@@ -440,7 +429,7 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
   const saveDetails = async (event: FormEvent) => {
     event.preventDefault();
     setAttemptedSubmit(true);
-    if (categoryId === null || sellerId === null || !title.trim()) return;
+    if (categoryId === null || !title.trim()) return;
     if (hasValidationErrors) return;
     setError(null);
     try {
@@ -450,7 +439,6 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
         longDescription: longDescription.trim() || null,
         discount: discount.trim() === "" ? 0 : Number(discount),
         categoryId,
-        sellerId,
         productBrandId,
         attributes: attributes.map((attribute) => ({
           attributeId: attribute.attributeId,
@@ -705,9 +693,7 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
     });
   };
 
-  const canSubmitDetails =
-    title.trim().length > 0 &&
-    sellerId !== null;
+  const canSubmitDetails = title.trim().length > 0;
   const currentMainExistingId = existingImages.find(
     (image) => image.isMain && !deletedImageIds.includes(image.id)
   )?.id ?? null;
@@ -788,7 +774,6 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
     setMainImageId(null);
   };
 
-  const selectedSeller = sellers.find((s) => s.id === sellerId);
   const showErrors = attemptedSubmit;
   const discountNumber = discount.trim() === "" ? 0 : Number(discount);
 
@@ -873,14 +858,6 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
               <h3 className="text-lg font-semibold text-gray-950 dark:text-white">جزئیات محصول</h3>
                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">توضیحات، برند و تنوع‌های محصول را اضافه کنید.</p>
                 <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                  <label className="sm:col-span-2">
-                    <span className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">فروشنده <span className="text-red-500">*</span></span>
-                    <button type="button" onClick={() => setSellerModalOpen(true)} className={`${inputClasses} flex items-center justify-between text-right`}>
-                      <span>{selectedSeller?.name ?? "انتخاب فروشنده"}</span>
-                      <span className="material-symbols-outlined text-xl text-gray-400">storefront</span>
-                    </button>
-                    {sellers.length === 0 && <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">قبل از ذخیره محصول، یک فروشنده ایجاد کنید.</p>}
-                  </label>
                   <label className="sm:col-span-2"><span className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">برند <span className="text-xs text-gray-400">(اختیاری)</span></span><select value={productBrandId ?? ""} onChange={(event) => setProductBrandId(event.target.value ? Number(event.target.value) : null)} className={inputClasses}><option value="">بدون برند</option>{brands.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}</select></label>
                   <label className="sm:col-span-2"><span className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">عنوان <span className="text-red-500">*</span></span><input value={title} onChange={(event) => setTitle(event.target.value)} className={inputClasses} placeholder="مثلاً هدفون بی‌سیم" required autoFocus /></label>
                 <label>
@@ -1129,8 +1106,6 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
           </div>
         </footer>
       </div>
-
-      <SellerPickerModal open={sellerModalOpen} selectedId={sellerId} onSelect={setSellerId} onClose={() => setSellerModalOpen(false)} />
 
       <ConfirmDialog
         open={variantConfirmIndex !== null}

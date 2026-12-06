@@ -53,7 +53,6 @@ export interface ProductCreateInput {
   longDescription: string | null;
   discount: number;
   categoryId: number;
-  sellerId: number;
   productBrandId: number | null;
   attributes: ProductAttributeInput[];
   variants: ProductVariantInput[];
@@ -84,7 +83,6 @@ export interface ProductListOutput {
   discount: number;
   categoryId: number;
   categoryTitle: string;
-  seller: ProductSeller;
   image: ProductImage | null;
   isAvailable: boolean;
 }
@@ -92,11 +90,6 @@ export interface ProductListOutput {
 export interface ProductListPage {
   totalCount: number;
   items: ProductListOutput[];
-}
-
-export interface ProductSeller {
-  id: number;
-  name: string;
 }
 
 export interface ProductImage {
@@ -122,7 +115,6 @@ export interface ProductListParams {
   name?: string;
   categoryId?: number;
   productBrandId?: number;
-  sellerId?: number;
   minPrice?: number;
   maxPrice?: number;
   isAvailable?: boolean;

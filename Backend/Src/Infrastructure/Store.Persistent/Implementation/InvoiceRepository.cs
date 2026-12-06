@@ -163,7 +163,7 @@ public class InvoiceRepository(StoreDbContext context) : IInvoiceRepository
             .ThenInclude(x => x.AttributeValues)
             .Include(x => x.Payments)
             .Include(x => x.DiscountCode)
-            .Where(x => x.InvoiceItems.Any(item => item.Product.Seller.UserId == userId))
+            .Where(x => x.InvoiceItems.Any(item => item.Product.UserId == userId))
             .AsQueryable();
 
         if (from.HasValue)
@@ -185,7 +185,7 @@ public class InvoiceRepository(StoreDbContext context) : IInvoiceRepository
         var query = context.Invoices
             .AsNoTracking()
             .Where(invoice => paymentStatuses.Contains(invoice.PaymentStatus))
-            .Where(invoice => invoice.InvoiceItems.Any(item => item.Product.Seller.UserId == userId));
+            .Where(invoice => invoice.InvoiceItems.Any(item => item.Product.UserId == userId));
 
         if (invoiceId.HasValue)
             query = query.Where(invoice => invoice.Id == invoiceId.Value);
@@ -203,10 +203,10 @@ public class InvoiceRepository(StoreDbContext context) : IInvoiceRepository
             {
                 Id = invoice.Id,
                 TotalPrice = invoice.InvoiceItems
-                    .Where(item => item.Product.Seller.UserId == userId)
+                    .Where(item => item.Product.UserId == userId)
                     .Sum(item => item.ProductPrice * item.ProductCount),
                 TotalCount = invoice.InvoiceItems
-                    .Where(item => item.Product.Seller.UserId == userId)
+                    .Where(item => item.Product.UserId == userId)
                     .Sum(item => item.ProductCount),
                 CreatedAt = invoice.CreatedAt,
                 UpdatedAt = invoice.UpdatedAt,
@@ -234,7 +234,7 @@ public class InvoiceRepository(StoreDbContext context) : IInvoiceRepository
             .Include(x => x.Payments)
             .Include(x => x.DiscountCode)
             .FirstOrDefaultAsync(x => x.Id == id &&
-                                      x.InvoiceItems.Any(item => item.Product.Seller.UserId == userId),
+                                       x.InvoiceItems.Any(item => item.Product.UserId == userId),
                 cancellation);
         return result;
     }

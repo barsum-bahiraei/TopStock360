@@ -111,7 +111,6 @@ export type ProductDetail = Omit<ProductSearchItem, "averageRating" | "image" | 
   longDescription: string | null;
   categories: ProductCategory[];
   brand: ProductBrand | null;
-  seller: { id: number; name: string };
   images: ProductImage[];
   variants: ProductVariant[];
   attributes: Array<{

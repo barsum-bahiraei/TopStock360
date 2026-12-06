@@ -2,7 +2,6 @@ namespace Store.Domain.Files;
 
 public enum TargetNameEnum
 {
-    ProductId,
-    SellerId,
-    ProductBrandId,
+    ProductId = 0,
+    ProductBrandId = 2,
 }

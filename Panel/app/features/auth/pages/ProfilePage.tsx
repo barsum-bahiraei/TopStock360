@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { PersianDateTimePicker } from "~/components/common/PersianDateTimePicker";
 import { useAuth } from "~/contexts/auth-context";
+import { ProfileLocationMap } from "~/features/auth/components/ProfileLocationMap";
 import { locationApi } from "~/features/locations/api/location-api";
 import type { LocationOption } from "~/features/locations/models/location";
-import { SellerLocationMap } from "~/features/sellers/components/SellerLocationMap";
 import { formatLocalDate } from "~/shared/utils/date-time";
 
 const inputClasses =
@@ -325,7 +325,7 @@ export default function ProfilePage() {
                 </div>
                 {locationError && <p role="alert" className="mb-2 text-xs text-red-600 dark:text-red-400">{locationError}</p>}
                 <div className="overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-                  <SellerLocationMap latitude={latitude} longitude={longitude} onChange={(nextLatitude, nextLongitude) => {
+                  <ProfileLocationMap latitude={latitude} longitude={longitude} onChange={(nextLatitude, nextLongitude) => {
                     setLatitude(nextLatitude);
                     setLongitude(nextLongitude);
                   }} />
@@ -375,7 +375,7 @@ export default function ProfilePage() {
               <h3 className="mb-2 text-sm font-semibold text-gray-900 dark:text-white">موقعیت ثبت‌شده</h3>
               {currentUser.latitude !== null && currentUser.longitude !== null ? (
                 <div className="overflow-hidden rounded-xl border border-gray-300 dark:border-gray-700">
-                  <SellerLocationMap latitude={currentUser.latitude} longitude={currentUser.longitude} onChange={() => undefined} readOnly />
+                  <ProfileLocationMap latitude={currentUser.latitude} longitude={currentUser.longitude} onChange={() => undefined} readOnly />
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-gray-300 py-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">موقعیتی ثبت نشده است.</div>

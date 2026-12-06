@@ -829,15 +829,15 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                     b.Property<int?>("ProductBrandId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("SellerId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("ShortDescription")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -850,7 +850,7 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
 
                     b.HasIndex("ProductBrandId");
 
-                    b.HasIndex("SellerId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Products", (string)null);
                 });
@@ -938,52 +938,6 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
 
                             t.HasCheckConstraint("CK_ProductVariants_Stock", "\"Stock\" >= 0");
                         });
-                });
-
-            modelBuilder.Entity("Store.Domain.Sellers.SellerEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("text");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Sellers", (string)null);
                 });
 
             modelBuilder.Entity("Store.Domain.Accounts.RoleAccessEntity", b =>
@@ -1226,9 +1180,9 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                         .HasForeignKey("ProductBrandId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Store.Domain.Sellers.SellerEntity", "Seller")
+                    b.HasOne("Store.Domain.Accounts.UserEntity", "User")
                         .WithMany("Products")
-                        .HasForeignKey("SellerId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1236,7 +1190,7 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
 
                     b.Navigation("ProductBrand");
 
-                    b.Navigation("Seller");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Store.Domain.Products.ProductVariantAttributeValueEntity", b =>
@@ -1261,17 +1215,6 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("Store.Domain.Sellers.SellerEntity", b =>
-                {
-                    b.HasOne("Store.Domain.Accounts.UserEntity", "User")
-                        .WithMany("Sellers")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Store.Domain.Accounts.RoleEntity", b =>
                 {
                     b.Navigation("RoleAccess");
@@ -1289,7 +1232,7 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
 
                     b.Navigation("ProductComments");
 
-                    b.Navigation("Sellers");
+                    b.Navigation("Products");
 
                     b.Navigation("UserRoles");
                 });
@@ -1350,11 +1293,6 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
             modelBuilder.Entity("Store.Domain.Products.ProductVariantEntity", b =>
                 {
                     b.Navigation("AttributeValues");
-                });
-
-            modelBuilder.Entity("Store.Domain.Sellers.SellerEntity", b =>
-                {
-                    b.Navigation("Products");
                 });
 #pragma warning restore 612, 618
         }

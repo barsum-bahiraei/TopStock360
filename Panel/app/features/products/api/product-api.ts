@@ -28,7 +28,6 @@ export const productApi = {
     if (params?.name) query.name = params.name;
     if (params?.categoryId) query.categoryId = String(params.categoryId);
     if (params?.productBrandId) query.productBrandId = String(params.productBrandId);
-    if (params?.sellerId) query.sellerId = String(params.sellerId);
     if (params?.minPrice != null) query.minPrice = String(params.minPrice);
     if (params?.maxPrice != null) query.maxPrice = String(params.maxPrice);
     if (params?.isAvailable != null) query.isAvailable = String(params.isAvailable);

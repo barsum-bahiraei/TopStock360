@@ -1,6 +1,6 @@
+using Store.Domain.Accounts;
 using Store.Domain.Categories;
 using Store.Domain.Invoices;
-using Store.Domain.Sellers;
 
 namespace Store.Domain.Products;
 
@@ -11,10 +11,10 @@ public class ProductEntity : BaseEntity
     public string? LongDescription { get; set; }
     public decimal Discount { get; set; }
     public int CategoryId { get; set; }
-    public int SellerId { get; set; }
+    public int UserId { get; set; }
     public int? ProductBrandId { get; set; }
     public CategoryEntity Category { get; set; }
-    public SellerEntity Seller { get; set; }
+    public UserEntity User { get; set; }
     public ProductBrandEntity? ProductBrand { get; set; }
     public ICollection<ProductAttributeEntity> ProductAttributes { get; set; }
     public ICollection<ProductVariantEntity> ProductVariants { get; set; }

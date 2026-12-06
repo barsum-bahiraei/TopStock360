@@ -1,7 +1,6 @@
 using Store.Domain.Invoices;
 using Store.Domain.Locations;
 using Store.Domain.Products;
-using Store.Domain.Sellers;
 
 namespace Store.Domain.Accounts;
 
@@ -25,7 +24,7 @@ public class UserEntity : BaseEntity
     public ProvinceEntity? Province { get; set; }
     public CityEntity? City { get; set; }
     public ICollection<UserRoleEntity> UserRoles { get; set; }
-    public ICollection<SellerEntity> Sellers { get; set; }
+    public ICollection<ProductEntity> Products { get; set; }
     public ICollection<CartEntity> Cards { get; set; }
     public ICollection<InvoiceEntity> Invoices { get; set; }
     public ICollection<ProductCommentEntity> ProductComments { get; set; }

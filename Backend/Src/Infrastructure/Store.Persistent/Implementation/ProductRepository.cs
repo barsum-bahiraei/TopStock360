@@ -13,7 +13,7 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
         CancellationToken cancellation)
     {
         var query = ApplyListFilters(
-            context.Products.Where(x => x.Seller.UserId == userId),
+            context.Products.Where(x => x.UserId == userId),
             input);
 
         var totalCount = await query.CountAsync(cancellation);
@@ -36,12 +36,7 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
                 Discount = x.Discount,
                 CategoryId = x.CategoryId,
                 CategoryTitle = x.Category.Name,
-                IsAvailable = x.ProductVariants.Any(v => v.Stock > 0),
-                Seller = new ProductSellerListOutput
-                {
-                    Id = x.Seller.Id,
-                    Name = x.Seller.Name
-                }
+                IsAvailable = x.ProductVariants.Any(v => v.Stock > 0)
             })
             .ToListAsync(cancellation);
         return (result, totalCount);
@@ -54,7 +49,7 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
             IsolationLevel.RepeatableRead,
             cancellation);
         var products = ApplyListFilters(
-            context.Products.Where(x => x.Seller.UserId == userId),
+            context.Products.Where(x => x.UserId == userId),
             input);
         var productCount = await products.CountAsync(cancellation);
         if (productCount != input.ExpectedProductCount)
@@ -88,9 +83,6 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
         if (input.ProductBrandId.HasValue)
             query = query.Where(x => x.ProductBrandId == input.ProductBrandId.Value);
 
-        if (input.SellerId.HasValue)
-            query = query.Where(x => x.SellerId == input.SellerId.Value);
-
         if (input.MinPrice.HasValue || input.MaxPrice.HasValue)
             query = query.Where(x => x.ProductVariants.Any(v =>
                 (x.ProductVariants.Any(available => available.Stock > 0) ? v.Stock > 0 : true) &&
@@ -108,7 +100,7 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
     public async Task<List<ProductEntity>> SellerProductListAsync(int userId, CancellationToken cancellation)
     {
         var result = await context.Products
-            .Where(x => x.Seller.UserId == userId)
+            .Where(x => x.UserId == userId)
             .Include(x => x.Category)
             .Include(x => x.ProductVariants)
             .ThenInclude(x => x.AttributeValues)
@@ -219,7 +211,7 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
         var query = context.Products
             .AsNoTracking()
             .Include(x => x.Category)
-            .Include(x => x.Seller)
+            .Include(x => x.User)
             .Include(x => x.ProductAttributes)
             .ThenInclude(x => x.Attribute)
             .Include(x => x.ProductVariants)
@@ -273,21 +265,20 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
     public async Task<ProductEntity?> GetAsync(int id, int userId, CancellationToken cancellation)
     {
         var result = await context.Products
-            .Include(x => x.Seller)
             .Include(x => x.Category)
             .Include(x => x.ProductBrand)
             .Include(x => x.ProductVariants)
             .ThenInclude(x => x.AttributeValues)
             .Include(x => x.ProductAttributes)
             .ThenInclude(x => x.Attribute)
-            .FirstOrDefaultAsync(x => x.Id == id && x.Seller.UserId == userId, cancellation);
+            .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId, cancellation);
         return result;
     }
     
     public async Task<ProductEntity?> GetAsync(int id, CancellationToken cancellation)
     {
         var result = await context.Products
-            .Include(x => x.Seller)
+            .Include(x => x.User)
             .Include(x => x.Category)
             .Include(x => x.ProductBrand)
             .Include(x => x.ProductVariants)
@@ -426,8 +417,6 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
             .Where(x => x.UserId == userId)
             .Include(x => x.Product)
             .ThenInclude(x => x.Category)
-            .Include(x => x.Product)
-            .ThenInclude(x => x.Seller)
             .Include(x => x.Product)
             .ThenInclude(x => x.ProductVariants)
             .OrderByDescending(x => x.CreatedAt)

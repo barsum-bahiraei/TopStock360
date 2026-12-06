@@ -40,14 +40,12 @@ export default function SellerDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filterError, setFilterError] = useState<string | null>(null);
-  const [sellerMissing, setSellerMissing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     setLoading(true);
     setError(null);
-    setSellerMissing(false);
 
     void sellerDashboardApi.getDashboard(range)
       .then((result) => {
@@ -55,13 +53,7 @@ export default function SellerDashboardPage() {
       })
       .catch((caughtError) => {
         if (cancelled) return;
-        const message = errorMessage(caughtError);
-        if (message.toLowerCase().includes("seller not found")) {
-          setStats(null);
-          setSellerMissing(true);
-          return;
-        }
-        setError(message);
+        setError(errorMessage(caughtError));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -122,36 +114,20 @@ export default function SellerDashboardPage() {
         {filterError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-300">{filterError}</p>}
       </div>
 
-      {sellerMissing ? (
-        <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center dark:border-gray-700 dark:bg-gray-900">
-          <span className="material-symbols-outlined mx-auto flex! size-14 items-center justify-center rounded-full bg-gray-100 text-3xl text-gray-400 dark:bg-gray-800 dark:text-gray-500">
-            storefront
-          </span>
-          <h2 className="mt-4 text-base font-semibold text-gray-900 dark:text-white">
-            در حال حاضر فروشگاهی تعریف نکرده‌اید.
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500 dark:text-gray-400">
-            پس از تعریف فروشگاه، آمار فروش، سفارش‌ها و موجودی آن در این صفحه نمایش داده می‌شود.
-          </p>
-        </div>
-      ) : (
-        <>
-          {loading ? (
-            <LoadingState message="در حال محاسبه خلاصه فروش..." />
-          ) : error ? (
-            <ErrorBanner message={error} onRetry={() => setRefreshToken((token) => token + 1)} />
-          ) : stats ? (
-            <StatCards stats={stats} />
-          ) : null}
+      {loading ? (
+        <LoadingState message="در حال محاسبه خلاصه فروش..." />
+      ) : error ? (
+        <ErrorBanner message={error} onRetry={() => setRefreshToken((token) => token + 1)} />
+      ) : stats ? (
+        <StatCards stats={stats} />
+      ) : null}
 
-          <SalesChartCard range={range} refreshToken={refreshToken} />
+      <SalesChartCard range={range} refreshToken={refreshToken} />
 
-          <div className="grid items-start gap-5 xl:grid-cols-2">
-            <TopProductsCard range={range} refreshToken={refreshToken} />
-            <LowStockCard refreshToken={refreshToken} />
-          </div>
-        </>
-      )}
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <TopProductsCard range={range} refreshToken={refreshToken} />
+        <LowStockCard refreshToken={refreshToken} />
+      </div>
     </div>
   );
 }

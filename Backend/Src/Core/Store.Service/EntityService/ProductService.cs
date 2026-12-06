@@ -3,7 +3,6 @@ using Store.Domain.Files;
 using Store.Domain.Products;
 using Store.Domain.Products.Models.Input;
 using Store.Domain.Products.Models.Output;
-using Store.Domain.Sellers;
 using Microsoft.Extensions.Configuration;
 using System.Text.RegularExpressions;
 
@@ -11,7 +10,6 @@ namespace Store.Service.EntityService;
 
 public class ProductService(
     IProductRepository productRepository,
-    ISellerRepository sellerRepository,
     ICategoryRepository categoryRepository,
     FileService fileService,
     IFileRepository fileRepository,
@@ -130,7 +128,7 @@ public class ProductService(
                 ShortDescription = entity.ShortDescription,
                 DateAdded = FormatTorobDate(entity.CreatedAt),
                 DateUpdated = FormatTorobDate(entity.UpdatedAt),
-                SellerName = entity.Seller.Name,
+                SellerName = GetOwnerName(entity),
                 SellerCity = null
             });
         }
@@ -154,6 +152,12 @@ public class ProductService(
             ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
             : value.ToUniversalTime();
         return utcValue.ToString("O");
+    }
+
+    private static string GetOwnerName(ProductEntity product)
+    {
+        var name = $"{product.User.FirstName} {product.User.LastName}".Trim();
+        return string.IsNullOrWhiteSpace(name) ? "TopStock360" : name;
     }
 
     public async Task<Result<ProductListPageOutput>> ListAsync(int userId, ProductListInput input,
@@ -398,11 +402,6 @@ public class ProductService(
             Categories = categories,
             Brand = brand,
             Images = images,
-            Seller = new ProductSellerDetailOutput
-            {
-                Id = entity.Seller.Id,
-                Name = entity.Seller.Name
-            },
             Attributes = entity.ProductAttributes.Select(x => new ProductAttributeDetailOutput
             {
                 Id = x.Id,
@@ -510,11 +509,6 @@ public class ProductService(
             Brand = brand,
             IsAvailable = IsAvailable(entity),
             Images = images,
-            Seller = new ProductSellerGetOutput
-            {
-                Id = entity.Seller.Id,
-                Name = entity.Seller.Name
-            },
             Attributes = entity.ProductAttributes.Select(x => new ProductAttributeGetOutput
             {
                 Id = x.Id,
@@ -532,9 +526,6 @@ public class ProductService(
 
     public async Task<Result<ProductCreateOutput>> CreateAsync(int userId, ProductCreateInput input, CancellationToken cancellation)
     {
-        if (await sellerRepository.GetAsync(input.SellerId, userId, cancellation) == null)
-            return Result<ProductCreateOutput>.Failure("فروشنده یافت نشد");
-
         if (input.ProductBrandId is { } createBrandId &&
             await productRepository.BrandGetAsync(createBrandId, cancellation) == null)
             return Result<ProductCreateOutput>.Failure("برند محصول یافت نشد");
@@ -562,7 +553,7 @@ public class ProductService(
             LongDescription = input.LongDescription,
             Discount = input.Discount,
             CategoryId = input.CategoryId,
-            SellerId = input.SellerId,
+            UserId = userId,
             ProductBrandId = input.ProductBrandId,
             ProductAttributes = input.Attributes.Select(x => new ProductAttributeEntity
             {
@@ -595,7 +586,6 @@ public class ProductService(
             Price = GetDisplayPrice(created),
             Discount = created.Discount,
             CategoryId = created.CategoryId,
-            SellerId = created.SellerId,
             ProductBrandId = created.ProductBrandId,
             IsAvailable = IsAvailable(created),
             Attributes = created.ProductAttributes.Select(x => new ProductAttributeOutput
@@ -614,9 +604,6 @@ public class ProductService(
 
         if (entity == null)
             return Result<ProductUpdateOutput>.Failure("محصول یافت نشد");
-
-        if (await sellerRepository.GetAsync(input.SellerId, userId, cancellation) == null)
-            return Result<ProductUpdateOutput>.Failure("فروشنده یافت نشد");
 
         if (input.ProductBrandId is { } updateBrandId &&
             await productRepository.BrandGetAsync(updateBrandId, cancellation) == null)
@@ -648,7 +635,6 @@ public class ProductService(
         entity.LongDescription = input.LongDescription;
         entity.Discount = input.Discount;
         entity.CategoryId = input.CategoryId;
-        entity.SellerId = input.SellerId;
         entity.ProductBrandId = input.ProductBrandId;
 
         foreach (var item in input.Attributes)
@@ -716,7 +702,6 @@ public class ProductService(
             Discount = updated.Discount,
             CategoryId = updated.CategoryId,
             CategoryTitle = updated.Category.Name,
-            SellerId = updated.SellerId,
             ProductBrandId = updated.ProductBrandId,
             IsAvailable = IsAvailable(updated),
             Attributes = updated.ProductAttributes.Select(x => new ProductAttributeUpdateOutput
