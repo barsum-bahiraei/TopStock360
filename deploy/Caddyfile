@@ -3,14 +3,12 @@
 }
 
 http://topstock360.com, http://www.topstock360.com {
+	log
 	reverse_proxy website:3000
 }
 
-https://www.topstock360.com {
-	redir https://topstock360.com{uri} permanent
-}
-
-https://topstock360.com {
+https://topstock360.com, https://www.topstock360.com {
+	log
 	reverse_proxy website:3000
 }
 
