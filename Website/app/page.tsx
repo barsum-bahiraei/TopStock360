@@ -10,11 +10,8 @@ import { StoreFooter } from "@/features/layout/components/store-footer";
 import { StoreBenefits } from "@/features/home/components/store-benefits";
 
 export const metadata: Metadata = {
-  title: { absolute: "تاپ استوک ۳۶۰ | لپ‌تاپ و لوازم دیجیتال" },
+  title: { absolute: "16873848" },
   description: "خرید لپ‌تاپ، هندزفری و لوازم جانبی دیجیتال از فروشگاه تاپ استوک ۳۶۰.",
-  other: {
-    enamad: "16873848",
-  },
 };
 
 export default function Home() {
