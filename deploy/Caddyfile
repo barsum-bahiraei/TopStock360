@@ -2,12 +2,24 @@
 	email admin@topstock360.com
 }
 
+(enamad_verification) {
+	@enamad_home path /
+	header @enamad_home Content-Type "text/html; charset=utf-8"
+	respond @enamad_home "<!doctype html><html><head><meta charset=\"utf-8\"><title>16873848</title><meta name=\"enamad\" content=\"16873848\"></head><body>16873848</body></html>" 200
+
+	@enamad_file path /16873848.txt
+	header @enamad_file Content-Type "text/plain; charset=utf-8"
+	respond @enamad_file "" 200
+}
+
 http://topstock360.com, http://www.topstock360.com {
+	import enamad_verification
 	log
 	reverse_proxy website:3000
 }
 
 https://topstock360.com, https://www.topstock360.com {
+	import enamad_verification
 	log
 	reverse_proxy website:3000
 }
