@@ -2,11 +2,15 @@
 	email admin@topstock360.com
 }
 
-www.topstock360.com {
+http://topstock360.com, http://www.topstock360.com {
+	reverse_proxy website:3000
+}
+
+https://www.topstock360.com {
 	redir https://topstock360.com{uri} permanent
 }
 
-topstock360.com {
+https://topstock360.com {
 	reverse_proxy website:3000
 }
 
