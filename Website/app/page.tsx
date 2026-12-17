@@ -10,7 +10,7 @@ import { StoreFooter } from "@/features/layout/components/store-footer";
 import { StoreBenefits } from "@/features/home/components/store-benefits";
 
 export const metadata: Metadata = {
-  title: { absolute: "16873848" },
+  title: { absolute: "تاپ استوک ۳۶۰ | لپ‌تاپ و لوازم دیجیتال" },
   description: "خرید لپ‌تاپ، هندزفری و لوازم جانبی دیجیتال از فروشگاه تاپ استوک ۳۶۰.",
 };
 

@@ -47,6 +47,7 @@ export default function ContactPage() {
                 <div className="mt-8 space-y-4 border-t border-secondary-foreground/15 pt-6">
                   <ContactRow icon="phone" label="شماره ثابت" value="۰۱۷۳۳۵۵۲۱۱۰" href="tel:01733552110" />
                   <ContactRow icon="phone_iphone" label="شماره همراه" value="۰۹۱۲۴۸۵۷۰۴۸" href="tel:09124857048" />
+                  <ContactRow icon="mail" label="ایمیل پشتیبانی" value={<span dir="ltr" className="inline-block break-all">info@topstock360.com</span>} href="mailto:info@topstock360.com" />
                   <ContactRow icon="schedule" label="ساعت کاری" value={<>شنبه تا پنج‌شنبه: ۸ صبح تا ۹ شب<br />جمعه: ۱۱ صبح تا ۹ شب</>} />
                 </div>
               </div>
