@@ -68,15 +68,15 @@ export function ProductCard({ product, originalAppearance = false, compactOnMobi
       <div className={`flex flex-1 flex-col ${compactOnMobile ? "p-3 sm:p-4" : "p-4"}`}>
         <p className={`product-text text-xs font-bold uppercase tracking-wider text-muted-foreground ${compactOnMobile ? "hidden sm:block" : ""}`}>{product.categoryTitle}</p>
         {Boolean(product.cardAttributes?.length) && (
-          <ul className="mt-2 grid gap-1" aria-label="ویژگی‌های برجسته محصول">
+          <ul className="mt-3 grid grid-cols-3 gap-1 text-center" aria-label="ویژگی‌های برجسته محصول">
             {product.cardAttributes?.map((attribute) => {
               const unit = getProductAttributeUnitLabel(attribute.attributeUnit);
               const value = formatProductAttributeValue(attribute.value, attribute.attributeType);
               const label = `${attribute.attributeTitle}: ${value}${unit ? ` ${unit}` : ""}`;
               return (
-                <li key={attribute.attributeId} title={label} className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="material-symbols-rounded shrink-0 text-base text-primary" aria-hidden="true">{attribute.cardIcon}</span>
-                  <span className="product-text min-w-0 truncate">{label}</span>
+                <li key={attribute.attributeId} title={label} aria-label={label} className="flex min-w-0 flex-col items-center gap-1 text-muted-foreground">
+                  <span className="material-symbols-rounded text-xl text-primary" aria-hidden="true">{attribute.cardIcon}</span>
+                  <span className="product-text block w-full truncate text-[11px] font-bold leading-4 sm:text-xs">{value}{unit && ` ${unit}`}</span>
                 </li>
               );
             })}

@@ -2,12 +2,9 @@ import { useState } from "react";
 import type { CategoryAttributeListOutput } from "../models/output/category-attribute-list-output";
 
 const iconOptions = [
-  { value: "tune", label: "تنظیمات" },
-  { value: "inventory_2", label: "کالا" },
-  { value: "category", label: "دسته‌بندی" },
-  { value: "info", label: "اطلاعات" },
-  { value: "dashboard", label: "داشبورد" },
-  { value: "check_circle", label: "تأیید" },
+  { value: "memory_alt", label: "رم" },
+  { value: "memory", label: "پردازنده" },
+  { value: "monitor", label: "نمایشگر" },
 ];
 
 type Props = {
