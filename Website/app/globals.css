@@ -1,5 +1,31 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Lalezar";
+  src: url("../assets/fonts/lalezar/Lalezar-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Product Digits";
+  src: url("../assets/fonts/lalezar/Lalezar-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+0660-0669, U+06F0-06F9;
+}
+
+.font-display {
+  font-family: "Lalezar", var(--font-iran-sans), Tahoma, Arial, sans-serif;
+  font-weight: 400;
+}
+
+.product-text {
+  font-family: "Product Digits", var(--font-iran-sans), Tahoma, Arial, sans-serif;
+}
+
 .material-symbols-rounded {
   direction: ltr;
   display: inline-block;
@@ -26,9 +52,9 @@
 }
 
 :root {
-  --background: #f6f3e5;
+  --background: #f3f4f6;
   --foreground: #0c353e;
-  --surface: #fffef8;
+  --surface: #ffffff;
   --primary: #0a464b;
   --primary-hover: #0c353e;
   --primary-foreground: #ffffff;
@@ -37,9 +63,9 @@
   --secondary-foreground: #ffffff;
   --accent: #e2be78;
   --accent-foreground: #0c353e;
-  --muted: #ede7d6;
+  --muted: #e9edf0;
   --muted-foreground: #526568;
-  --border: #ddd4bc;
+  --border: #d9e0e3;
   --ring: #e2be78;
   --success: #2a835f;
   --warning: #d97706;

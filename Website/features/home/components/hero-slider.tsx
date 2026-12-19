@@ -43,7 +43,7 @@ export function HeroSlider() {
   );
 
   return (
-    <section aria-label="مجموعه‌های ویژه" className="relative w-full overflow-hidden bg-black">
+    <section aria-label="مجموعه‌های ویژه" className="relative w-full overflow-hidden bg-secondary">
       <Swiper
         modules={[A11y, Autoplay, Keyboard, Pagination]}
         onSwiper={(swiper) => { swiperRef.current = swiper; }}
@@ -52,26 +52,26 @@ export function HeroSlider() {
         pagination={{ clickable: true }}
         autoplay={prefersReducedMotion ? false : { delay: 6000, disableOnInteraction: false, pauseOnMouseEnter: true }}
         a11y={{ prevSlideMessage: "پیشنهاد قبلی", nextSlideMessage: "پیشنهاد بعدی" }}
-        className="[--swiper-pagination-bullet-inactive-color:var(--foreground)] [--swiper-pagination-bullet-inactive-opacity:0.25] [--swiper-pagination-color:var(--accent)] [&_.swiper-pagination]:!bottom-4 [&_.swiper-pagination-bullet]:size-2 [&_.swiper-pagination-bullet]:transition-[width,background-color] [&_.swiper-pagination-bullet-active]:w-7 [&_.swiper-pagination-bullet-active]:rounded-full"
+        className="[--swiper-pagination-bullet-inactive-color:white] [--swiper-pagination-bullet-inactive-opacity:0.6] [--swiper-pagination-color:var(--accent)] [&_.swiper-pagination]:!bottom-4 [&_.swiper-pagination-bullet]:size-2 [&_.swiper-pagination-bullet]:transition-[width,background-color] [&_.swiper-pagination-bullet-active]:w-7 [&_.swiper-pagination-bullet-active]:rounded-full"
       >
         {heroSlides.map((slide, index) => (
           <SwiperSlide key={slide.title}>
-            <article className="relative min-h-[20rem] overflow-hidden bg-black text-white sm:min-h-[31rem] lg:min-h-[29rem]">
+            <article className="relative min-h-[20rem] overflow-hidden bg-secondary text-white sm:min-h-[31rem] lg:min-h-[29rem]">
               <Image src={slide.image} alt={slide.imageAlt} fill priority={index === 0} sizes="100vw" className="object-cover" />
-              <div className="absolute inset-0 bg-black/30 sm:bg-gradient-to-r sm:from-black/80 sm:via-black/35 sm:to-transparent" aria-hidden="true" />
+              <div className="absolute inset-0 bg-secondary/10 sm:bg-gradient-to-r sm:from-secondary/30 sm:via-secondary/10 sm:to-transparent" aria-hidden="true" />
               <HeroSlideLink slide={slide} />
 
               <div className="relative z-10 flex min-h-[20rem] items-center px-5 pb-14 pt-8 sm:min-h-[31rem] sm:px-20 sm:pb-16 sm:pt-12 lg:min-h-[29rem] lg:px-24 xl:px-[max(6rem,calc((100vw-80rem)/2))]">
-                <div className="mr-auto w-full max-w-3xl text-right drop-shadow-md">
+                <div className="mr-auto w-full max-w-xl rounded-3xl border border-white/25 bg-secondary/65 px-5 py-5 text-right shadow-xl shadow-black/15 backdrop-blur-md sm:px-8 sm:py-7">
                   {slide.eyebrow ? (
-                    <span className="inline-flex min-h-8 items-center rounded-full border border-white/35 bg-black/40 px-3 text-xs font-black text-white backdrop-blur-sm sm:min-h-9 sm:px-4 sm:text-sm">{slide.eyebrow}</span>
+                    <span className="inline-flex min-h-8 items-center rounded-full border border-accent/65 bg-accent/15 px-3 text-xs font-bold text-accent sm:min-h-9 sm:px-4 sm:text-sm">{slide.eyebrow}</span>
                   ) : (
                     <span className="block h-1 w-12 rounded-full bg-accent" aria-hidden="true" />
                   )}
-                  <h1 className="mt-4 whitespace-nowrap text-[clamp(1rem,4.5vw,2.75rem)] font-black leading-tight tracking-[-0.04em] sm:mt-5">
+                  <h1 className="font-display mt-4 text-3xl leading-tight sm:mt-5 sm:text-4xl lg:text-5xl">
                     {slide.title}
                   </h1>
-                  <p className="mt-3 line-clamp-3 max-w-sm text-xs font-medium leading-5 text-white/85 sm:mt-4 sm:line-clamp-none sm:text-base sm:leading-7">
+                  <p className="mt-3 border-r-2 border-accent/80 pr-3 text-sm font-medium leading-6 text-white/90 sm:mt-4 sm:text-base sm:leading-7">
                     {slide.description}
                   </p>
                 </div>

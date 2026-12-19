@@ -72,8 +72,8 @@ export function CartContent() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h2 className="break-words text-lg font-bold">{item.product.name}</h2>
-                  {variantLabel && <p className="mt-1 text-sm text-muted-foreground">{variantLabel}</p>}
+                   <h2 className="product-text break-words text-lg font-bold">{item.product.name}</h2>
+                   {variantLabel && <p className="product-text mt-1 text-sm text-muted-foreground">{variantLabel}</p>}
                   {unitPrice != null && (
                     <p className="mt-3 text-sm font-bold text-muted-foreground">مجموع: <span className="text-base font-black text-primary">{formatToman(unitPrice * item.productCount)}</span></p>
                   )}

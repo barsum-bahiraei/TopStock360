@@ -11,10 +11,6 @@ export const priceFormatter = new Intl.NumberFormat("fa-IR", {
   maximumFractionDigits: 0,
 });
 
-const integerFormatter = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 });
-const dateFormatter = new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" });
-const dateTimeFormatter = new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" });
-
 const attributeUnitLabels: Record<ProductAttributeUnit, string> = {
   [ProductAttributeUnit.Geram]: "گرم",
   [ProductAttributeUnit.Kilo]: "کیلوگرم",
@@ -159,22 +155,6 @@ export function formatProductAttributeValue(value: string, type: ProductAttribut
     const normalizedValue = trimmedValue.toLowerCase();
     if (normalizedValue === "true" || normalizedValue === "1") return "بله";
     if (normalizedValue === "false" || normalizedValue === "0") return "خیر";
-  }
-
-  if (type === ProductAttributeType.Int) {
-    const number = Number(trimmedValue);
-    if (Number.isSafeInteger(number)) return integerFormatter.format(number);
-  }
-
-  if (type === ProductAttributeType.Date || type === ProductAttributeType.DateTime) {
-    const date = new Date(type === ProductAttributeType.Date ? `${trimmedValue}T00:00:00` : trimmedValue);
-    if (!Number.isNaN(date.getTime())) {
-      return type === ProductAttributeType.Date ? dateFormatter.format(date) : dateTimeFormatter.format(date);
-    }
-  }
-
-  if (type === ProductAttributeType.Time) {
-    return trimmedValue.replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
   }
 
   return trimmedValue;

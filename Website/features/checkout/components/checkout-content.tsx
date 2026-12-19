@@ -192,7 +192,7 @@ export function CheckoutContent() {
             const variantLabel = formatVariantLabel(item.variant?.values ?? []);
             return (
               <li key={item.id} className="flex justify-between gap-4 py-3 text-sm">
-                <span className="min-w-0 break-words font-bold">{item.product.name}{variantLabel ? <span className="block text-xs font-normal text-muted-foreground">{variantLabel}</span> : null}<span className="mt-1 block text-xs font-normal text-muted-foreground">تعداد: {item.productCount.toLocaleString("fa-IR")} عدد</span></span>
+                 <span className="product-text min-w-0 break-words font-bold">{item.product.name}{variantLabel ? <span className="block text-xs font-normal text-muted-foreground">{variantLabel}</span> : null}<span className="mt-1 block text-xs font-normal text-muted-foreground">تعداد: {item.productCount.toLocaleString("fa-IR")} عدد</span></span>
                 <span className="shrink-0 font-black">{formatToman(unitPrice * item.productCount)}</span>
               </li>
             );

@@ -107,8 +107,8 @@ function BookmarkListItem({ bookmark }: { bookmark: BookmarkItem }) {
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-3 p-5">
           <div className="min-w-0">
-            <p className="truncate font-black">{product.name}</p>
-            <p className="mt-1.5 truncate text-xs font-bold text-muted-foreground">{product.categoryTitle}</p>
+             <p className="product-text truncate font-black">{product.name}</p>
+             <p className="product-text mt-1.5 truncate text-xs font-bold text-muted-foreground">{product.categoryTitle}</p>
             <div className="mt-3 flex flex-col items-start gap-1">
               {product.discount > 0 && <del className="text-xs text-muted-foreground"><span className="sr-only">قیمت اصلی: </span>{formatToman(product.price)}</del>}
               <p className="font-black text-primary"><span className="sr-only">قیمت نهایی: </span>{formatToman(salePrice)}</p>

@@ -180,7 +180,7 @@ export function StoreHeader() {
           <Link href="/" aria-label="خانه فروشگاه" className="hidden min-h-11 min-w-0 items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring [direction:rtl] md:flex">
             <Image src="/images/top-stock-logo.png" alt="" width={64} height={64} className="size-14 rounded-full object-contain shadow-lg shadow-black/25 ring-2 ring-white/25 sm:size-16" />
           </Link>
-          <Link href="/" aria-label="رفتن به صفحه اصلی" className="absolute right-12 grid size-11 shrink-0 place-items-center rounded-lg outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80 md:static">
+          <Link href="/" aria-label="رفتن به صفحه اصلی" className="absolute right-12 grid size-11 shrink-0 place-items-center rounded-lg outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80 md:hidden">
             <span className="material-symbols-rounded text-2xl" aria-hidden="true">home</span>
           </Link>
         </div>

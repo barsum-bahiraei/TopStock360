@@ -106,7 +106,7 @@ export function ProductDetailContent({ productId }: { productId: number }) {
                 href={`/shop?category=${category.id}`}
                 className="inline-flex min-h-11 items-center rounded-lg px-2 font-bold outline-none transition-colors hover:bg-muted hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {category.name}
+                 <span className="product-text">{category.name}</span>
               </Link>
             </li>
           ))}
@@ -179,7 +179,7 @@ export function ProductDetailContent({ productId }: { productId: number }) {
         </section>
 
         <section aria-labelledby="product-title" className="min-w-0 self-center">
-          <h1 id="product-title" className="text-3xl font-black tracking-tight sm:text-4xl">{product.name}</h1>
+           <h1 id="product-title" className="font-display text-3xl tracking-tight sm:text-4xl">{product.name}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-black ${product.isAvailable ? "bg-success/10 text-success" : "bg-error/10 text-error"}`}>
               <span className="material-symbols-rounded text-sm" aria-hidden="true">{product.isAvailable ? "check_circle" : "cancel"}</span>
@@ -199,11 +199,11 @@ export function ProductDetailContent({ productId }: { productId: number }) {
               </div>
               <div>
                 <span className="block text-xs text-muted-foreground">برند</span>
-                <span className="font-black">{product.brand.name}</span>
+                 <span className="product-text font-black">{product.brand.name}</span>
               </div>
             </div>
           )}
-          {product.shortDescription && <p className="mt-6 whitespace-pre-wrap text-base leading-7 text-muted-foreground">{product.shortDescription}</p>}
+           {product.shortDescription && <p className="product-text mt-6 whitespace-pre-wrap text-base leading-7 text-muted-foreground">{product.shortDescription}</p>}
           {(colors.length > 0 || sizes.length > 0 || models.length > 0) && (
             <div className="mt-6 space-y-5">
               {colors.length > 0 && (
@@ -226,7 +226,7 @@ export function ProductDetailContent({ productId }: { productId: number }) {
                           className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 ${isSelected ? "border-primary bg-primary/10 text-primary" : outOfStock ? "border-border bg-muted text-muted-foreground" : "border-border bg-surface hover:bg-muted"}`}
                         >
                           {swatchColor && <span className="size-4 shrink-0 rounded-full border border-border" style={{ backgroundColor: swatchColor }} aria-hidden="true" />}
-                          <span>{colorName}</span>
+                           <span className="product-text">{colorName}</span>
                           {outOfStock && <span className="text-xs font-black text-error">ناموجود</span>}
                           {isSelected && <span className="material-symbols-rounded text-lg" aria-hidden="true">check</span>}
                         </button>
@@ -252,7 +252,7 @@ export function ProductDetailContent({ productId }: { productId: number }) {
                           onClick={() => { setUserSize(size); setUserModel(null); }}
                           className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 ${isSelected ? "border-primary bg-primary/10 text-primary" : outOfStock ? "border-border bg-muted text-muted-foreground" : "border-border bg-surface hover:bg-muted"}`}
                         >
-                          <span>{size}</span>
+                           <span className="product-text">{size}</span>
                           {outOfStock && <span className="text-xs font-black text-error">ناموجود</span>}
                           {isSelected && <span className="material-symbols-rounded text-lg" aria-hidden="true">check</span>}
                         </button>
@@ -278,7 +278,7 @@ export function ProductDetailContent({ productId }: { productId: number }) {
                           onClick={() => setUserModel(model)}
                           className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 ${isSelected ? "border-primary bg-primary/10 text-primary" : outOfStock ? "border-border bg-muted text-muted-foreground" : "border-border bg-surface hover:bg-muted"}`}
                         >
-                          <span>{model}</span>
+                           <span className="product-text">{model}</span>
                           {outOfStock && <span className="text-xs font-black text-error">ناموجود</span>}
                           {isSelected && <span className="material-symbols-rounded text-lg" aria-hidden="true">check</span>}
                         </button>
@@ -355,12 +355,12 @@ export function ProductDetailContent({ productId }: { productId: number }) {
 
       {populatedAttributes.length > 0 && (
         <section aria-labelledby="specifications-title" className="mt-10 border-t border-border pt-8">
-          <h2 id="specifications-title" className="text-2xl font-black">مشخصات فنی</h2>
+           <h2 id="specifications-title" className="font-display text-3xl">مشخصات فنی</h2>
           <dl className="mt-5 grid overflow-hidden rounded-xl border border-border bg-surface sm:grid-cols-2">
             {populatedAttributes.map((attribute, index) => (
               <div key={`${attribute.id}-${index}`} className="flex justify-between gap-4 border-b border-border p-4 last:border-b-0 sm:odd:border-r">
-                <dt className="text-sm text-muted-foreground">{attribute.attributeTitle ?? "ویژگی"}</dt>
-                <dd className="min-w-0 whitespace-pre-wrap break-words text-right text-sm font-bold">
+                 <dt className="product-text text-sm text-muted-foreground">{attribute.attributeTitle ?? "ویژگی"}</dt>
+                 <dd className="product-text min-w-0 whitespace-pre-wrap break-words text-right text-sm font-bold">
                   {formatProductAttributeValue(attribute.value, attribute.attributeType)}
                   {getProductAttributeUnitLabel(attribute.attributeUnit) && ` ${getProductAttributeUnitLabel(attribute.attributeUnit)}`}
                 </dd>
@@ -372,8 +372,8 @@ export function ProductDetailContent({ productId }: { productId: number }) {
 
       {product.longDescription && (
         <section aria-labelledby="description-title" className="mt-10 border-t border-border pt-8">
-          <h2 id="description-title" className="text-2xl font-black">توضیحات محصول</h2>
-          <div id="product-description-content" data-expanded={descriptionExpanded} className="product-description mt-5 max-w-none text-muted-foreground" dangerouslySetInnerHTML={{ __html: product.longDescription }} />
+           <h2 id="description-title" className="font-display text-3xl">توضیحات محصول</h2>
+           <div id="product-description-content" data-expanded={descriptionExpanded} className="product-text product-description mt-5 max-w-none text-muted-foreground" dangerouslySetInnerHTML={{ __html: product.longDescription }} />
           <button
             type="button"
             onClick={() => setDescriptionExpanded((expanded) => !expanded)}
