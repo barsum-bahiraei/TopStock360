@@ -60,14 +60,6 @@ export function ProductSearch({ filters, sort, showFilters = true }: { filters: 
     ? selectedCategoryLabelOverride || "همه دسته‌بندی‌ها"
     : selectedCategoryFromTree ?? (selectedCategoryId ? `دسته‌بندی ${selectedCategoryId}` : "همه دسته‌بندی‌ها");
 
-  useEffect(() => {
-    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    const loadedPath = navigation?.name ? new URL(navigation.name).pathname : "";
-    if (navigation?.type === "reload" && loadedPath === window.location.pathname && window.location.search) {
-      window.location.replace("/shop");
-    }
-  }, []);
-
   const scrollToProductsStart = () => {
     const target = productsStartRef.current;
     if (!target) return;
