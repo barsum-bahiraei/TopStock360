@@ -57,7 +57,7 @@ export function ProductCard({ product }: { product: ProductSearchItem }) {
           </ul>
         )}
         {/* <p className="product-text hidden text-xs font-bold uppercase tracking-wider text-muted-foreground sm:block">{product.categoryTitle}</p> */}
-        <Link href={`/products/${product.id}`} className="mt-1 flex min-h-10 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-12"><h3 title={product.name} className="product-text w-full min-w-0 truncate text-sm font-black hover:text-primary sm:text-base">{product.name}</h3></Link>
+        <Link href={`/products/${product.id}`} className="mt-1 block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"><h3 title={product.name} className="product-text w-full min-w-0 truncate text-sm font-black hover:text-primary sm:text-base">{product.name}</h3></Link>
         <p className="product-text product-card-description mt-2 hidden min-h-[3.75rem] text-sm leading-5 text-muted-foreground sm:block">{product.shortDescription ?? ""}</p>
         <div className="mt-auto pt-3 sm:pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
