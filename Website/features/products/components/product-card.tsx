@@ -41,7 +41,6 @@ export function ProductCard({ product }: { product: ProductSearchItem }) {
         <BookmarkButton productId={product.id} productName={product.name} />
       </Link>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <p className="product-text hidden text-xs font-bold uppercase tracking-wider text-muted-foreground sm:block">{product.categoryTitle}</p>
         {Boolean(product.cardAttributes?.length) && (
           <ul className="-mx-1.5 mt-3 grid grid-cols-3 gap-1 text-center" aria-label="ویژگی‌های برجسته محصول">
             {product.cardAttributes?.map((attribute) => {
@@ -57,6 +56,7 @@ export function ProductCard({ product }: { product: ProductSearchItem }) {
             })}
           </ul>
         )}
+        <p className="product-text hidden text-xs font-bold uppercase tracking-wider text-muted-foreground sm:block">{product.categoryTitle}</p>
         <Link href={`/products/${product.id}`} className="mt-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"><h3 className="product-text line-clamp-2 h-10 text-sm font-black leading-5 hover:text-primary sm:h-12 sm:text-base sm:leading-6">{product.name}</h3></Link>
         <p className="product-text product-card-description mt-2 hidden min-h-[3.75rem] text-sm leading-5 text-muted-foreground sm:block">{product.shortDescription ?? ""}</p>
         <div className="mt-auto pt-3 sm:pt-4">
