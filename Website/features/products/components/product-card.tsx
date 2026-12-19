@@ -76,7 +76,7 @@ export function ProductCard({ product, originalAppearance = false, compactOnMobi
               return (
                 <li key={attribute.attributeId} title={label} aria-label={label} className="flex min-w-0 flex-col items-center gap-1 text-muted-foreground">
                   <span className="material-symbols-rounded text-xl text-primary" aria-hidden="true">{attribute.cardIcon}</span>
-                  <span className="product-text block w-full truncate text-[11px] font-bold leading-4 sm:text-xs">{value}{unit && ` ${unit}`}</span>
+                  <span dir="auto" className="product-text block w-full break-words text-xs font-bold leading-5 sm:text-sm">{value}{unit && ` ${unit}`}</span>
                 </li>
               );
             })}

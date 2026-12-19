@@ -13,6 +13,8 @@ export enum AttributeUnit {
   Pack = 11,
   Box = 12,
   Set = 13,
+  Inch = 14,
+  GB = 15,
 }
 
 export const ATTRIBUTE_UNIT_OPTIONS: { value: AttributeUnit; label: string }[] = [
@@ -30,6 +32,8 @@ export const ATTRIBUTE_UNIT_OPTIONS: { value: AttributeUnit; label: string }[] =
   { value: AttributeUnit.Pack, label: "بسته" },
   { value: AttributeUnit.Box, label: "جعبه" },
   { value: AttributeUnit.Set, label: "ست" },
+  { value: AttributeUnit.Inch, label: "اینچ" },
+  { value: AttributeUnit.GB, label: "GB" },
 ];
 
 export function getAttributeUnitLabel(unit: AttributeUnit): string {

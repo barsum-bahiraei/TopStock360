@@ -16,4 +16,6 @@ public enum AttributeUnitEnum
     Pack,
     Box,
     Set,
+    Inch,
+    GB,
 }

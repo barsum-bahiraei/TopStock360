@@ -26,6 +26,8 @@ const attributeUnitLabels: Record<ProductAttributeUnit, string> = {
   [ProductAttributeUnit.Pack]: "بسته",
   [ProductAttributeUnit.Box]: "جعبه",
   [ProductAttributeUnit.Set]: "ست",
+  [ProductAttributeUnit.Inch]: "اینچ",
+  [ProductAttributeUnit.GB]: "GB",
 };
 
 export function formatToman(price: number) {

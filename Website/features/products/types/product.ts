@@ -116,6 +116,8 @@ export enum ProductAttributeUnit {
   Pack,
   Box,
   Set,
+  Inch,
+  GB,
 }
 
 export type ProductDetail = Omit<ProductSearchItem, "averageRating" | "image" | "variants"> & {
