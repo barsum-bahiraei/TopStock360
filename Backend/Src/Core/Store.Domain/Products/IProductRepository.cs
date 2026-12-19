@@ -12,6 +12,8 @@ public interface IProductRepository
     Task<List<ProductEntity>> SellerProductListAsync(int userId, CancellationToken cancellation);
     Task<(List<ProductEntity> Items, int TotalCount)> SearchAsync(ProductSearchInput input,
         CancellationToken cancellation);
+    Task<Dictionary<int, List<ProductCardAttributeOutput>>> CardAttributesAsync(int[] productIds,
+        CancellationToken cancellation);
     Task<(List<ProductEntity> Items, int? TotalCount, int CurrentPage, string? NextCursor)> TorobListAsync(
         ProductTorobInput input, CancellationToken cancellation);
     Task<ProductEntity?> GetAsync(int id, CancellationToken cancellation);

@@ -195,6 +195,44 @@ public class ProductRepository(StoreDbContext context) : IProductRepository
         return (result, totalCount);
     }
 
+    public async Task<Dictionary<int, List<ProductCardAttributeOutput>>> CardAttributesAsync(int[] productIds,
+        CancellationToken cancellation)
+    {
+        if (productIds.Length == 0) return [];
+
+        var attributes = await (from value in context.ProductAttributes.AsNoTracking()
+            join card in context.CategoryAttributes.AsNoTracking()
+                on new { value.Product.CategoryId, value.AttributeId }
+                equals new { card.CategoryId, card.AttributeId }
+            where productIds.Contains(value.ProductId) && card.CardDisplayOrder != null &&
+                  card.CardIcon != null && value.Value.Trim() != ""
+            select new
+            {
+                value.ProductId,
+                value.AttributeId,
+                value.Value,
+                AttributeTitle = value.Attribute.Name,
+                AttributeUnit = value.Attribute.Unit,
+                AttributeType = value.Attribute.Type,
+                CardDisplayOrder = card.CardDisplayOrder!.Value,
+                CardIcon = card.CardIcon!
+            }).ToListAsync(cancellation);
+
+        return attributes.GroupBy(x => x.ProductId).ToDictionary(group => group.Key, group => group
+            .OrderBy(x => x.CardDisplayOrder)
+            .Take(3)
+            .Select(x => new ProductCardAttributeOutput
+            {
+                AttributeId = x.AttributeId,
+                AttributeTitle = x.AttributeTitle,
+                Value = x.Value,
+                AttributeUnit = x.AttributeUnit,
+                AttributeType = x.AttributeType,
+                CardDisplayOrder = x.CardDisplayOrder,
+                CardIcon = x.CardIcon
+            }).ToList());
+    }
+
     private static string EscapeLikePattern(string value) => value
         .Replace("\\", "\\\\")
         .Replace("%", "\\%")

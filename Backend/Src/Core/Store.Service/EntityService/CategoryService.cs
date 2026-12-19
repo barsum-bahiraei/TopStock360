@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using Store.Domain.Attribute;
 using Store.Domain.Categories.Models.Input;
+using System.Text.RegularExpressions;
 
 namespace Store.Service.EntityService;
 
@@ -115,6 +116,8 @@ public class CategoryService(ICategoryRepository categoryRepository, AttributeSe
                 AttributeTitle = x.Attribute.Name,
                 AttributeUnit = x.Attribute.Unit,
                 AttributeType = x.Attribute.Type,
+                CardDisplayOrder = x.CardDisplayOrder,
+                CardIcon = x.CardIcon,
                 Options = x.Attribute.Options.OrderBy(option => option.DisplayOrder)
                     .ThenBy(option => option.Id).Select(option => option.Value).ToList(),
             })
@@ -158,10 +161,50 @@ public class CategoryService(ICategoryRepository categoryRepository, AttributeSe
             AttributeTitle = created.Attribute.Name,
             AttributeType = created.Attribute.Type,
             AttributeUnit = created.Attribute.Unit,
+            CardDisplayOrder = created.CardDisplayOrder,
+            CardIcon = created.CardIcon,
             Options = created.Attribute.Options.OrderBy(option => option.DisplayOrder)
                 .ThenBy(option => option.Id).Select(option => option.Value).ToList(),
         };
         return Result<CategoryAttributeAddOutput>.Success(result);
+    }
+
+    public async Task<Result<CategoryAttributeListOutput>> AttributeUpdateAsync(int id,
+        CategoryAttributeUpdateInput input, CancellationToken cancellation)
+    {
+        var attributes = await categoryRepository.AttributeListAsync(input.CategoryId, cancellation);
+        var entity = attributes.FirstOrDefault(x => x.Id == id);
+        if (entity == null)
+            return Result<CategoryAttributeListOutput>.Failure("ویژگی به این دسته‌بندی تعلق ندارد");
+
+        if (input.CardDisplayOrder is < 1 or > 3)
+            return Result<CategoryAttributeListOutput>.Failure("جایگاه کارت باید بین ۱ تا ۳ باشد");
+
+        var icon = input.CardIcon?.Trim();
+        if (input.CardDisplayOrder.HasValue &&
+            (string.IsNullOrEmpty(icon) || !Regex.IsMatch(icon, "^[a-z][a-z0-9_]{0,63}$")))
+            return Result<CategoryAttributeListOutput>.Failure("یک آیکن معتبر برای ویژگی کارت انتخاب کنید");
+
+        if (input.CardDisplayOrder.HasValue && attributes.Any(x =>
+                x.Id != id && x.CardDisplayOrder == input.CardDisplayOrder))
+            return Result<CategoryAttributeListOutput>.Failure("این جایگاه کارت قبلاً برای ویژگی دیگری انتخاب شده است");
+
+        entity.CardDisplayOrder = input.CardDisplayOrder;
+        entity.CardIcon = input.CardDisplayOrder.HasValue ? icon : null;
+        await categoryRepository.AttributeUpdateAsync(entity, cancellation);
+
+        return Result<CategoryAttributeListOutput>.Success(new CategoryAttributeListOutput
+        {
+            Id = entity.Id,
+            AttributeId = entity.AttributeId,
+            AttributeTitle = entity.Attribute.Name,
+            AttributeUnit = entity.Attribute.Unit,
+            AttributeType = entity.Attribute.Type,
+            Options = entity.Attribute.Options.OrderBy(option => option.DisplayOrder)
+                .ThenBy(option => option.Id).Select(option => option.Value).ToList(),
+            CardDisplayOrder = entity.CardDisplayOrder,
+            CardIcon = entity.CardIcon,
+        });
     }
 
     public async Task<Result<bool>> AttributeDeleteAsync(int id, CancellationToken cancellation)

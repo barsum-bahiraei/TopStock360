@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { categoryApi } from "../api/category-api";
 import type { CategoryAttributeAddInput } from "../models/input/category-attribute-add-input";
 import type { CategoryAttributeListOutput } from "../models/output/category-attribute-list-output";
+import type { CategoryAttributeUpdateInput } from "../models/input/category-attribute-update-input";
 import type { CategoryCreateInput } from "../models/input/category-create-input";
 import type { CategoryListOutput } from "../models/output/category-list-output";
 import type { CategoryUpdateInput } from "../models/input/category-update-input";
@@ -24,6 +25,7 @@ interface CategoryStore {
   deleteCategory: (id: number) => Promise<boolean>;
   fetchCategoryAttributes: (categoryId: number) => Promise<void>;
   addAttributeToCategory: (input: CategoryAttributeAddInput) => Promise<void>;
+  updateCategoryAttribute: (id: number, input: CategoryAttributeUpdateInput) => Promise<boolean>;
   removeCategoryAttribute: (categoryId: number, id: number) => Promise<void>;
   clearCategoryAttributes: () => void;
 }
@@ -122,6 +124,26 @@ export const useCategoryStore = create<CategoryStore>((set, get) => ({
       }));
     } catch (error) {
       set({ attributesError: getErrorMessage(error), attributesLoading: false });
+    }
+  },
+
+  updateCategoryAttribute: async (id, input) => {
+    set({ attributesLoading: true, attributesError: null });
+    try {
+      const updated = await categoryApi.updateCategoryAttribute(id, input);
+      set((state) => ({
+        categoryAttributes: {
+          ...state.categoryAttributes,
+          [input.categoryId]: (state.categoryAttributes[input.categoryId] ?? []).map((item) =>
+            item.id === id ? updated : item
+          ),
+        },
+        attributesLoading: false,
+      }));
+      return true;
+    } catch (error) {
+      set({ attributesError: getErrorMessage(error), attributesLoading: false });
+      return false;
     }
   },
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "~/components/common/ConfirmDialog";
 import { useAttributeStore } from "~/features/attributes/store/attribute-store";
+import { CategoryAttributeCardSettings } from "../components/CategoryAttributeCardSettings";
 import type { CategoryListOutput } from "../models/output/category-list-output";
 import { useCategoryStore } from "../store/category-store";
 import {
@@ -25,6 +26,7 @@ export default function CategoriesPage() {
     deleteCategory,
     fetchCategoryAttributes,
     addAttributeToCategory,
+    updateCategoryAttribute,
     removeCategoryAttribute,
   } = useCategoryStore();
   const { attributes, fetchAttributes } = useAttributeStore();
@@ -50,6 +52,7 @@ export default function CategoriesPage() {
   const selectedCategory = selectedId === null ? null : findCategory(categories, selectedId);
   const selectedPath = flatCategories.find(({ category }) => category.id === selectedId)?.path;
   const connectedAttributes = selectedId === null ? [] : categoryAttributes[selectedId] ?? [];
+  const usedCardOrders = connectedAttributes.flatMap((item) => item.cardDisplayOrder === null ? [] : [item.cardDisplayOrder]);
   const availableAttributes = attributes.filter(
     (attribute) => !connectedAttributes.some((item) => item.attributeId === attribute.id),
   );
@@ -245,25 +248,31 @@ export default function CategoriesPage() {
 
                 <section className="p-5">
                   <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="material-symbols-outlined text-xl text-primary-600">tune</span><h3 className="font-semibold text-gray-900 dark:text-white">ویژگی‌ها</h3></div><span className="text-xs text-gray-500">{connectedAttributes.length} اختصاص یافته</span></div>
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">مشخصات در دسترس برای محصولات این دسته‌بندی.</p>
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">برای نمایش حداکثر سه ویژگی در کارت محصول، جایگاه و آیکن هرکدام را انتخاب کنید.</p>
 
-                  {attributesError ? (
-                    <div className="mt-4 flex items-center justify-between gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300"><span>{attributesError}</span><button onClick={retryAttributes} className="font-semibold">تلاش مجدد</button></div>
-                  ) : attributesLoading && categoryAttributes[selectedCategory.id] === undefined ? (
+                  {attributesError && <div role="alert" className="mt-4 flex items-center justify-between gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300"><span>{attributesError}</span><button type="button" onClick={retryAttributes} className="font-semibold">تلاش مجدد</button></div>}
+                  {attributesLoading && categoryAttributes[selectedCategory.id] === undefined ? (
                     <div className="mt-4 flex items-center gap-2 text-sm text-gray-500"><span className="material-symbols-outlined animate-spin">progress_activity</span>در حال بارگذاری ویژگی‌ها...</div>
                   ) : connectedAttributes.length === 0 ? (
                     <div className="mt-4 rounded-lg border border-dashed border-gray-300 px-4 py-5 text-center text-sm text-gray-500 dark:border-gray-700">هنوز ویژگی‌ای اختصاص نیافته.</div>
                   ) : (
-                    <ul className="mt-4 flex flex-wrap gap-2">{connectedAttributes.map((item) => <li key={item.id} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-gray-100 py-1 pl-3 pr-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200">{item.attributeTitle ?? `ویژگی ${item.attributeId}`}<button onClick={() => {
-                      setConfirmData({
-                        title: "حذف ویژگی از دسته‌بندی",
-                        message: `آیا از حذف ویژگی «${item.attributeTitle ?? `ویژگی ${item.attributeId}`}» از این دسته‌بندی اطمینان دارید؟`,
-                        onConfirm: async () => {
-                          setConfirmData(null);
-                          await removeCategoryAttribute(selectedCategory.id, item.id);
-                        },
-                      });
-                    }} disabled={attributesLoading} className="flex size-8 items-center justify-center rounded-full text-gray-400 hover:bg-red-100 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/40" aria-label={`حذف ${item.attributeTitle ?? "ویژگی"}`}><span className="material-symbols-outlined text-base">close</span></button></li>)}</ul>
+                    <ul className="mt-4 grid gap-2">{connectedAttributes.map((item) => (
+                      <CategoryAttributeCardSettings
+                        key={item.id}
+                        item={item}
+                        usedOrders={usedCardOrders}
+                        disabled={attributesLoading}
+                        onSave={(cardDisplayOrder, cardIcon) => updateCategoryAttribute(item.id, { categoryId: selectedCategory.id, cardDisplayOrder, cardIcon })}
+                        onDelete={() => setConfirmData({
+                          title: "حذف ویژگی از دسته‌بندی",
+                          message: `آیا از حذف ویژگی «${item.attributeTitle ?? `ویژگی ${item.attributeId}`}» از این دسته‌بندی اطمینان دارید؟`,
+                          onConfirm: async () => {
+                            setConfirmData(null);
+                            await removeCategoryAttribute(selectedCategory.id, item.id);
+                          },
+                        })}
+                      />
+                    ))}</ul>
                   )}
 
                    <div className="mt-4 flex flex-col gap-2 sm:flex-row xl:flex-col 2xl:flex-row"><select value={selectedAttributeId ?? ""} onChange={(event) => setSelectedAttributeId(event.target.value ? Number(event.target.value) : null)} disabled={attributesLoading || availableAttributes.length === 0} className={inputClasses}><option value="">{availableAttributes.length === 0 ? "همه ویژگی‌ها اختصاص یافته" : "انتخاب ویژگی"}</option>{availableAttributes.map((attribute) => <option key={attribute.id} value={attribute.id}>{attribute.name}</option>)}</select><button onClick={() => void handleAddAttribute()} disabled={attributesLoading || selectedAttributeId === null} className="min-h-11 shrink-0 rounded-lg border border-primary-600 px-4 text-sm font-semibold text-primary-700 hover:bg-primary-50 disabled:opacity-50 dark:text-primary-300 dark:hover:bg-primary-950/30">اختصاص</button></div>

@@ -33,7 +33,18 @@ export type ProductSearchItem = {
   categoryTitle: string;
   image: ProductImage | null;
   isAvailable: boolean;
+  cardAttributes?: ProductCardAttribute[];
   variants?: ProductVariant[];
+};
+
+export type ProductCardAttribute = {
+  attributeId: number;
+  attributeTitle: string;
+  value: string;
+  attributeUnit: ProductAttributeUnit;
+  attributeType: ProductAttributeType;
+  cardDisplayOrder: number;
+  cardIcon: string;
 };
 
 export type ProductSearchInput = {

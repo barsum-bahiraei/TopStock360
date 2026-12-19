@@ -220,6 +220,8 @@ public class ProductService(
         CancellationToken cancellation)
     {
         var entities = await productRepository.SearchAsync(input, cancellation);
+        var cardAttributes = await productRepository.CardAttributesAsync(
+            entities.Items.Select(x => x.Id).ToArray(), cancellation);
         var items = new List<ProductSearchItemOutput>();
 
         foreach (var entity in entities.Items)
@@ -259,7 +261,8 @@ public class ProductService(
                 CategoryId = entity.CategoryId,
                 CategoryTitle = entity.Category.Name,
                 IsAvailable = IsAvailable(entity),
-                Image = image
+                Image = image,
+                CardAttributes = cardAttributes.GetValueOrDefault(entity.Id) ?? []
             });
         }
 

@@ -8,4 +8,6 @@ export interface CategoryAttributeListOutput {
   attributeUnit: AttributeUnit;
   attributeType: AttributeType;
   options: string[];
+  cardDisplayOrder: number | null;
+  cardIcon: string | null;
 }

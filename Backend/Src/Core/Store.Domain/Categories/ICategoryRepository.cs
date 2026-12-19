@@ -15,5 +15,6 @@ public interface ICategoryRepository
     Task<List<CategoryAttributeEntity>> AttributeListAsync(int categoryId, CancellationToken cancellation);
     Task<CategoryAttributeEntity?> AttributeGetAsync(int categoryId, int attributeId, CancellationToken cancellation);
     Task<CategoryAttributeEntity> AttributeAddAsync(CategoryAttributeEntity input, CancellationToken cancellation);
+    Task AttributeUpdateAsync(CategoryAttributeEntity input, CancellationToken cancellation);
     Task AttributeDeleteAsync(int id, CancellationToken cancellation);
 }

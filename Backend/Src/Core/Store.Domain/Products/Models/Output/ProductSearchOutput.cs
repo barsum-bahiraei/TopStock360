@@ -1,4 +1,6 @@
+using Store.Domain.Attribute;
 using Store.Domain.Files;
+using Store.Service.Attributes;
 
 namespace Store.Domain.Products.Models.Output;
 
@@ -20,6 +22,18 @@ public class ProductSearchItemOutput
     public string CategoryTitle { get; set; }
     public bool IsAvailable { get; set; }
     public ProductImageSearchOutput? Image { get; set; }
+    public List<ProductCardAttributeOutput> CardAttributes { get; set; } = [];
+}
+
+public class ProductCardAttributeOutput
+{
+    public int AttributeId { get; set; }
+    public string AttributeTitle { get; set; } = "";
+    public string Value { get; set; } = "";
+    public AttributeUnitEnum AttributeUnit { get; set; }
+    public AttributeTypeEnum AttributeType { get; set; }
+    public int CardDisplayOrder { get; set; }
+    public string CardIcon { get; set; } = "";
 }
 
 public class ProductImageSearchOutput

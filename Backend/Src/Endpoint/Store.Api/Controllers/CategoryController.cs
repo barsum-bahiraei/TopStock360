@@ -80,6 +80,15 @@ public class CategoryController(CategoryService categoryService) : ControllerBas
     }
 
     [HasAccess]
+    [HttpPut("Attribute/{id}")]
+    public async Task<IActionResult> AttributePut(int id, CategoryAttributeUpdateInput input,
+        CancellationToken cancellation = default)
+    {
+        var result = await categoryService.AttributeUpdateAsync(id, input, cancellation);
+        return Ok(result);
+    }
+
+    [HasAccess]
     [HttpDelete("Attribute/{id}")]
     public async Task<IActionResult> AttributeDelete(int id, CancellationToken cancellation = default)
     {

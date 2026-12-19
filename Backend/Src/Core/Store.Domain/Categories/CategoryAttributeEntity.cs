@@ -9,4 +9,7 @@ public class CategoryAttributeEntity : BaseEntity
 
     public int AttributeId { get; set; }
     public AttributeEntity Attribute { get; set; }
+
+    public int? CardDisplayOrder { get; set; }
+    public string? CardIcon { get; set; }
 }

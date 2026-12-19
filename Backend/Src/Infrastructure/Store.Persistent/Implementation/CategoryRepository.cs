@@ -107,6 +107,12 @@ public class CategoryRepository(StoreDbContext context) : ICategoryRepository
         return result;
     }
 
+    public async Task AttributeUpdateAsync(CategoryAttributeEntity input, CancellationToken cancellation)
+    {
+        context.CategoryAttributes.Update(input);
+        await context.SaveChangesAsync(cancellation);
+    }
+
     public async Task AttributeDeleteAsync(int id, CancellationToken cancellation)
     {
         var entity = await context.CategoryAttributes.FirstOrDefaultAsync(c => c.Id == id, cancellation);

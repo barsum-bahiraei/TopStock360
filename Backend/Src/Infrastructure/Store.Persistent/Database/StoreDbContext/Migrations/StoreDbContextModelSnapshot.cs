@@ -318,6 +318,13 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                     b.Property<int>("AttributeId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("CardDisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CardIcon")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 
@@ -334,7 +341,14 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                     b.HasIndex("CategoryId", "AttributeId")
                         .IsUnique();
 
-                    b.ToTable("CategoriesAttributes", (string)null);
+                    b.HasIndex("CategoryId", "CardDisplayOrder")
+                        .IsUnique()
+                        .HasFilter("\"CardDisplayOrder\" IS NOT NULL");
+
+                    b.ToTable("CategoriesAttributes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CategoriesAttributes_CardDisplayOrder", "\"CardDisplayOrder\" IS NULL OR \"CardDisplayOrder\" BETWEEN 1 AND 3");
+                        });
                 });
 
             modelBuilder.Entity("Store.Domain.Categories.CategoryEntity", b =>

@@ -4,6 +4,7 @@ import type { ApiResult } from "~/shared/models/api-result";
 import type { CategoryAttributeAddInput } from "../models/input/category-attribute-add-input";
 import type { CategoryAttributeAddOutput } from "../models/output/category-attribute-add-output";
 import type { CategoryAttributeListOutput } from "../models/output/category-attribute-list-output";
+import type { CategoryAttributeUpdateInput } from "../models/input/category-attribute-update-input";
 import type { CategoryCreateInput } from "../models/input/category-create-input";
 import type { CategoryCreateOutput } from "../models/output/category-create-output";
 import type { CategoryGetOutput } from "../models/output/category-get-output";
@@ -95,6 +96,16 @@ export const categoryApi = {
       input
     );
     const item = resolveResult(data, "Failed to add attribute to category");
+    categoryAttributesCache.delete(input.categoryId);
+    return item;
+  },
+
+  async updateCategoryAttribute(id: number, input: CategoryAttributeUpdateInput): Promise<CategoryAttributeListOutput> {
+    const { data } = await httpClient.put<ApiResult<CategoryAttributeListOutput>>(
+      `/Category/Attribute/${id}`,
+      input
+    );
+    const item = resolveResult(data, "Failed to update attribute card settings");
     categoryAttributesCache.delete(input.categoryId);
     return item;
   },
