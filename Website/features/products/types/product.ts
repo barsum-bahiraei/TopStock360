@@ -52,7 +52,7 @@ export type ProductSearchInput = {
 
 export type ProductSearchFilters = Omit<ProductSearchInput, "page">;
 
-export type ProductSort = "newest" | "priceAsc" | "priceDesc";
+export type ProductSort = "all" | "newest" | "priceAsc" | "priceDesc";
 
 export type ProductSearchResult = {
   totalCount: number;

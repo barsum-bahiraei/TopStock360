@@ -10,6 +10,7 @@ import { useInfiniteProductSearch, useProductBrands } from "../hooks/use-product
 import type { ProductSearchFilters, ProductSearchItem, ProductSort } from "../types/product";
 
 const sortOptions: Array<{ value: ProductSort; label: string }> = [
+  { value: "all", label: "همه" },
   { value: "newest", label: "جدیدترین" },
   { value: "priceAsc", label: "ارزان‌ترین" },
   { value: "priceDesc", label: "گران‌ترین" },
@@ -24,7 +25,7 @@ function sortHref(filters: ProductSearchFilters, sort: ProductSort) {
   if (filters.hasDiscount) params.set("discount", "true");
   if (filters.minPrice !== undefined) params.set("minPrice", String(filters.minPrice));
   if (filters.maxPrice !== undefined) params.set("maxPrice", String(filters.maxPrice));
-  if (sort !== "priceAsc") params.set("sort", sort);
+  if (sort !== "all") params.set("sort", sort);
   return params.size ? `/shop?${params.toString()}` : "/shop";
 }
 
@@ -203,7 +204,7 @@ export function ProductSearch({ filters, sort, showFilters = true }: { filters: 
           </Link>
         </div>
         <form key={JSON.stringify(filters)} action="/shop" method="get" onPointerDownCapture={(event) => { if (!categoryDropdownRef.current?.contains(event.target as Node)) { setIsCategoryDropdownOpen(false); setOpenCategoryId(null); } }} className="space-y-5">
-          {sort !== "priceAsc" && <input type="hidden" name="sort" value={sort} />}
+          {sort !== "all" && <input type="hidden" name="sort" value={sort} />}
           {filters.name && <input type="hidden" name="q" value={filters.name} />}
           <fieldset>
             <legend className="text-sm font-bold">دسته‌بندی</legend>

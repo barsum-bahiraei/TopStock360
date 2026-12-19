@@ -58,20 +58,19 @@ export function HeroSlider() {
           <SwiperSlide key={slide.title}>
             <article className="relative min-h-[20rem] overflow-hidden bg-secondary text-white sm:min-h-[31rem] lg:min-h-[29rem]">
               <Image src={slide.image} alt={slide.imageAlt} fill priority={index === 0} sizes="100vw" className="object-cover brightness-[1.12]" />
-              <div className="absolute inset-0 bg-white/5" aria-hidden="true" />
               <HeroSlideLink slide={slide} />
 
               <div className="relative z-10 flex min-h-[20rem] items-center px-5 pb-14 pt-8 sm:min-h-[31rem] sm:px-20 sm:pb-16 sm:pt-12 lg:min-h-[29rem] lg:px-24 xl:px-[max(6rem,calc((100vw-80rem)/2))]">
-                <div className="mr-auto w-full max-w-xl rounded-3xl border border-white/60 bg-white/70 px-5 py-5 text-right text-secondary backdrop-blur-xl sm:px-8 sm:py-7">
+                <div className="mr-auto w-full max-w-xl rounded-3xl bg-primary/45 px-5 py-5 text-right text-white backdrop-blur-xl sm:px-8 sm:py-7">
                   {slide.eyebrow ? (
-                    <span className="inline-flex min-h-8 items-center rounded-full border border-primary/20 bg-white/45 px-3 text-xs font-bold text-primary sm:min-h-9 sm:px-4 sm:text-sm">{slide.eyebrow}</span>
+                    <span className="inline-flex min-h-8 items-center rounded-full bg-white/15 px-3 text-xs font-bold text-white sm:min-h-9 sm:px-4 sm:text-sm">{slide.eyebrow}</span>
                   ) : (
                     <span className="block h-1 w-12 rounded-full bg-accent" aria-hidden="true" />
                   )}
                   <h1 className="font-display mt-4 text-3xl leading-tight sm:mt-5 sm:text-4xl lg:text-5xl">
                     {slide.title}
                   </h1>
-                  <p className="mt-3 border-r-2 border-primary/60 pr-3 text-sm font-medium leading-6 text-secondary/90 sm:mt-4 sm:text-base sm:leading-7">
+                  <p className="mt-3 text-sm font-medium leading-6 text-white/90 sm:mt-4 sm:text-base sm:leading-7">
                     {slide.description}
                   </p>
                 </div>

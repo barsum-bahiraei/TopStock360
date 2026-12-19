@@ -47,9 +47,9 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   const maxPrice = positiveNumber(params.maxPrice);
   const q = cleanText(firstValue(params.q), 100);
   const requestedSort = firstValue(params.sort);
-  const sort: ProductSort = requestedSort === "newest" || requestedSort === "priceAsc" || requestedSort === "priceDesc"
+  const sort: ProductSort = requestedSort === "all" || requestedSort === "newest" || requestedSort === "priceAsc" || requestedSort === "priceDesc"
     ? requestedSort
-    : params.idDec === "true" ? "newest" : params.priceDec === "true" ? "priceDesc" : "priceAsc";
+    : params.idDec === "true" ? "newest" : params.priceDec === "true" ? "priceDesc" : "all";
 
   const canonicalParams = new URLSearchParams();
   if (q) canonicalParams.set("q", q);
@@ -59,7 +59,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   if (params.discount === "true") canonicalParams.set("discount", "true");
   if (minPrice !== undefined) canonicalParams.set("minPrice", String(minPrice));
   if (maxPrice !== undefined) canonicalParams.set("maxPrice", String(maxPrice));
-  if (sort !== "priceAsc") canonicalParams.set("sort", sort);
+  if (sort !== "all") canonicalParams.set("sort", sort);
 
   if (originalSearchParams(params).toString() !== canonicalParams.toString()) {
     redirect(canonicalParams.size ? `/shop?${canonicalParams.toString()}` : "/shop");
