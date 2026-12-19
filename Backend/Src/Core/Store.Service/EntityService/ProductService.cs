@@ -352,6 +352,8 @@ public class ProductService(
             entity.Id,
             entity.CategoryId,
             cancellation);
+        var similarCardAttributes = await productRepository.CardAttributesAsync(
+            similarEntities.Select(x => x.Id).ToArray(), cancellation);
         var similarProducts = new List<ProductSimilarDetailOutput>();
 
         foreach (var similarEntity in similarEntities)
@@ -378,6 +380,7 @@ public class ProductService(
                 CategoryId = similarEntity.CategoryId,
                 CategoryTitle = similarEntity.Category.Name,
                 IsAvailable = IsAvailable(similarEntity),
+                CardAttributes = similarCardAttributes.GetValueOrDefault(similarEntity.Id) ?? [],
                 Image = imageResult.Data == null
                     ? null
                     : new ProductImageDetailOutput

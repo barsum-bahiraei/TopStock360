@@ -35,6 +35,7 @@ public class ProductSimilarDetailOutput
     public string CategoryTitle { get; set; }
     public bool IsAvailable { get; set; }
     public ProductImageDetailOutput? Image { get; set; }
+    public List<ProductCardAttributeOutput> CardAttributes { get; set; } = [];
 }
 
 public class ProductBrandDetailOutput
