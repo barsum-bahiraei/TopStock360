@@ -297,6 +297,7 @@ public class ProductService(
                 : null;
         }
         categories.Reverse();
+        var detailAttributeOrder = await categoryRepository.DetailAttributeOrderAsync(entity.CategoryId, cancellation);
 
         var imagesResult = await fileService.ListAsync(
             TableNameEnum.Products,
@@ -408,7 +409,10 @@ public class ProductService(
             Categories = categories,
             Brand = brand,
             Images = images,
-            Attributes = entity.ProductAttributes.Select(x => new ProductAttributeDetailOutput
+            Attributes = entity.ProductAttributes
+                .OrderBy(x => detailAttributeOrder.GetValueOrDefault(x.AttributeId, int.MaxValue))
+                .ThenBy(x => x.Id)
+                .Select(x => new ProductAttributeDetailOutput
             {
                 Id = x.Id,
                 AttributeId = x.AttributeId,

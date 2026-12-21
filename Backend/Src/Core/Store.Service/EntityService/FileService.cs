@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Store.Domain.Files;
 using Store.Domain.Files.Models.Input;
 using Store.Domain.Files.Models.Output;
@@ -6,8 +7,18 @@ using Store.Persistent.Storage.Minio;
 
 namespace Store.Service.EntityService;
 
-public class FileService(IFileRepository fileRepository, IMinioStorage minioStorage)
+public class FileService(IFileRepository fileRepository, IMinioStorage minioStorage, IConfiguration configuration)
 {
+    private async Task<string> GetPublicUrlAsync(string objectName, CancellationToken cancellation)
+    {
+        var signedUrl = await minioStorage.GetUrlAsync(objectName, cancellation);
+        var publicBaseUrl = configuration["Minio:PublicBaseUrl"];
+        if (string.IsNullOrWhiteSpace(publicBaseUrl)) return signedUrl;
+
+        var signedOrigin = new Uri(signedUrl).GetLeftPart(UriPartial.Authority);
+        return $"{publicBaseUrl.TrimEnd('/')}{signedUrl[signedOrigin.Length..]}";
+    }
+
     public async Task<Result<FileCreateOutput>> CreateAsync(
         int userId,
         FileCreateInput input,
@@ -52,7 +63,7 @@ public class FileService(IFileRepository fileRepository, IMinioStorage minioStor
         {
             Id = created.Id,
             Name = created.Name,
-            Url = await minioStorage.GetUrlAsync(created.Url, cancellation),
+            Url = await GetPublicUrlAsync(created.Url, cancellation),
             FileType = created.FileType,
             TableName = created.TableName,
             TargetId = created.TargetId,
@@ -75,7 +86,7 @@ public class FileService(IFileRepository fileRepository, IMinioStorage minioStor
         {
             Id = entity.Id,
             Name = entity.Name,
-            Url = await minioStorage.GetUrlAsync(entity.Url, cancellation),
+            Url = await GetPublicUrlAsync(entity.Url, cancellation),
             FileType = entity.FileType,
             TableName = entity.TableName,
             TargetId = entity.TargetId,
@@ -104,7 +115,7 @@ public class FileService(IFileRepository fileRepository, IMinioStorage minioStor
         {
             Id = entity.Id,
             Name = entity.Name,
-            Url = await minioStorage.GetUrlAsync(entity.Url, cancellation),
+            Url = await GetPublicUrlAsync(entity.Url, cancellation),
             FileType = entity.FileType,
             TableName = entity.TableName,
             TargetId = entity.TargetId,
@@ -135,7 +146,7 @@ public class FileService(IFileRepository fileRepository, IMinioStorage minioStor
             {
                 Id = entity.Id,
                 Name = entity.Name,
-                Url = await minioStorage.GetUrlAsync(entity.Url, cancellation),
+                Url = await GetPublicUrlAsync(entity.Url, cancellation),
                 FileType = entity.FileType,
                 TableName = entity.TableName,
                 TargetId = entity.TargetId,
@@ -168,7 +179,7 @@ public class FileService(IFileRepository fileRepository, IMinioStorage minioStor
             {
                 Id = entity.Id,
                 Name = entity.Name,
-                Url = await minioStorage.GetUrlAsync(entity.Url, cancellation),
+                Url = await GetPublicUrlAsync(entity.Url, cancellation),
                 FileType = entity.FileType,
                 TableName = entity.TableName,
                 TargetId = entity.TargetId,
@@ -246,7 +257,7 @@ public class FileService(IFileRepository fileRepository, IMinioStorage minioStor
         {
             Id = updated.Id,
             Name = updated.Name,
-            Url = await minioStorage.GetUrlAsync(updated.Url, cancellation),
+            Url = await GetPublicUrlAsync(updated.Url, cancellation),
             FileType = updated.FileType,
             TableName = updated.TableName,
             TargetId = updated.TargetId,

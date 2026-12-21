@@ -331,6 +331,9 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("DetailDisplayOrder")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -345,9 +348,15 @@ namespace Store.Persistent.Database.StoreDbContext.Migrations
                         .IsUnique()
                         .HasFilter("\"CardDisplayOrder\" IS NOT NULL");
 
+                    b.HasIndex("CategoryId", "DetailDisplayOrder")
+                        .IsUnique()
+                        .HasFilter("\"DetailDisplayOrder\" IS NOT NULL");
+
                     b.ToTable("CategoriesAttributes", null, t =>
                         {
                             t.HasCheckConstraint("CK_CategoriesAttributes_CardDisplayOrder", "\"CardDisplayOrder\" IS NULL OR \"CardDisplayOrder\" BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("CK_CategoriesAttributes_DetailDisplayOrder", "\"DetailDisplayOrder\" IS NULL OR \"DetailDisplayOrder\" > 0");
                         });
                 });
 

@@ -12,4 +12,5 @@ public class CategoryAttributeEntity : BaseEntity
 
     public int? CardDisplayOrder { get; set; }
     public string? CardIcon { get; set; }
+    public int? DetailDisplayOrder { get; set; }
 }

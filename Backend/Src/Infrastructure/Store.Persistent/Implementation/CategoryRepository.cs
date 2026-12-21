@@ -84,6 +84,11 @@ public class CategoryRepository(StoreDbContext context) : ICategoryRepository
         return result;
     }
 
+    public Task<Dictionary<int, int>> DetailAttributeOrderAsync(int categoryId, CancellationToken cancellation) =>
+        context.CategoryAttributes.AsNoTracking()
+            .Where(x => x.CategoryId == categoryId && x.DetailDisplayOrder.HasValue)
+            .ToDictionaryAsync(x => x.AttributeId, x => x.DetailDisplayOrder!.Value, cancellation);
+
     public async Task<CategoryAttributeEntity?> AttributeGetAsync(int categoryId, int attributeId,
         CancellationToken cancellation)
     {

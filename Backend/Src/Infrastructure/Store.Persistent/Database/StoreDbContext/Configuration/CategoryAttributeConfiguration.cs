@@ -8,8 +8,13 @@ public class CategoryAttributeConfiguration : IEntityTypeConfiguration<CategoryA
 {
     public void Configure(EntityTypeBuilder<CategoryAttributeEntity> builder)
     {
-        builder.ToTable("CategoriesAttributes", table => table.HasCheckConstraint(
-            "CK_CategoriesAttributes_CardDisplayOrder", "\"CardDisplayOrder\" IS NULL OR \"CardDisplayOrder\" BETWEEN 1 AND 3"));
+        builder.ToTable("CategoriesAttributes", table =>
+        {
+            table.HasCheckConstraint("CK_CategoriesAttributes_CardDisplayOrder",
+                "\"CardDisplayOrder\" IS NULL OR \"CardDisplayOrder\" BETWEEN 1 AND 3");
+            table.HasCheckConstraint("CK_CategoriesAttributes_DetailDisplayOrder",
+                "\"DetailDisplayOrder\" IS NULL OR \"DetailDisplayOrder\" > 0");
+        });
         builder.HasOne(x => x.Category)
             .WithMany(x => x.CategoryAttributes)
             .HasForeignKey(x => x.CategoryId);
@@ -20,5 +25,7 @@ public class CategoryAttributeConfiguration : IEntityTypeConfiguration<CategoryA
         builder.Property(x => x.CardIcon).HasMaxLength(64);
         builder.HasIndex(x => new { x.CategoryId, x.CardDisplayOrder }).IsUnique()
             .HasFilter("\"CardDisplayOrder\" IS NOT NULL");
+        builder.HasIndex(x => new { x.CategoryId, x.DetailDisplayOrder }).IsUnique()
+            .HasFilter("\"DetailDisplayOrder\" IS NOT NULL");
     }
 }
