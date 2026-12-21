@@ -11,6 +11,7 @@ import type {
   ProductPricePercentageUpdateInput,
   ProductPricePercentageUpdateOutput,
   ProductUpdateInput,
+  ProductUpdateOutput,
 } from "../models/product";
 
 const DEFAULT_PAGE_SIZE = 50;
@@ -31,7 +32,7 @@ interface ProductStore {
   fetchProducts: (params?: ProductListParams) => Promise<void>;
   createProduct: (input: ProductCreateInput) => Promise<ProductCreateOutput>;
   getProduct: (id: number) => Promise<ProductGetOutput>;
-  updateProduct: (id: number, input: ProductUpdateInput) => Promise<void>;
+  updateProduct: (id: number, input: ProductUpdateInput) => Promise<ProductUpdateOutput>;
   deleteProduct: (id: number) => Promise<void>;
   updatePricesByPercentage: (input: ProductPricePercentageUpdateInput) => Promise<ProductPricePercentageUpdateOutput>;
   uploadImage: (input: ProductImageUploadInput) => Promise<ProductImageOutput>;
@@ -89,8 +90,9 @@ export const useProductStore = create<ProductStore>((set, get) => ({
   updateProduct: async (id, input) => {
     set({ submitting: true, error: null });
     try {
-      await productApi.update(id, input);
+      const product = await productApi.update(id, input);
       set({ submitting: false });
+      return product;
     } catch (error) {
       const message = getErrorMessage(error);
       set({ error: message, submitting: false });

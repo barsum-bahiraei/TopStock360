@@ -15,6 +15,7 @@ import type {
   ProductCreateInput,
   ProductImage,
   ProductListOutput,
+  ProductVariantOutput,
 } from "../models/product";
 import { useProductStore } from "../store/product-store";
 import { resolveProductImageUrl } from "../utils/resolve-product-image-url";
@@ -91,6 +92,23 @@ function createEmptyValue(): VariantValueDraft {
 
 function createEmptyVariant(): VariantDraft {
   return { key: createClientId(), id: null, price: "", stock: "", values: [createEmptyValue()] };
+}
+
+function toVariantDrafts(variants: ProductVariantOutput[]): VariantDraft[] {
+  return variants.map((variant) => ({
+    key: createClientId(),
+    id: variant.id,
+    price: String(variant.price),
+    stock: String(variant.stock),
+    values: variant.values.map((value) => ({
+      key: createClientId(),
+      id: value.id,
+      size: value.size ?? "",
+      model: value.model ?? "",
+      colorName: value.colorName ?? "",
+      colorCode: value.colorCode ?? "",
+    })),
+  }));
 }
 
 function errorMessage(error: unknown): string {
@@ -227,6 +245,7 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
     isEditing ? [] : [createEmptyVariant()],
   );
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+  const [detailsUpdated, setDetailsUpdated] = useState(isEditing);
   const [images, setImages] = useState<SelectedImage[]>([]);
   const [existingImages, setExistingImages] = useState<ProductImage[]>([]);
   const [imageOrder, setImageOrder] = useState<string[]>([]);
@@ -253,7 +272,8 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
           categoryApi.list(),
           brandApi.list(),
           getProduct(editingProductId),
-        ]).then(([list, brandList, details]) => {
+        ]).then(async ([list, brandList, details]) => {
+          const categoryAttributes = await categoryApi.listCategoryAttributes(details.categoryId, true);
           if (!active) return;
           setCategories(list);
           setBrands(brandList);
@@ -263,26 +283,12 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
           setShortDescription(details.shortDescription ?? "");
           setLongDescription(unescapeHtmlEntities(details.longDescription) ?? "");
           setDiscount(String(details.discount));
-          setAttributes(details.attributes ?? []);
+          setAttributes(categoryAttributes);
+          const savedValues = new Map((details.attributes ?? []).map((item) => [item.attributeId, item.value]));
           setAttributeValues(
-            Object.fromEntries((details.attributes ?? []).map((item) => [item.attributeId, item.value]))
+            Object.fromEntries(categoryAttributes.map((item) => [item.attributeId, savedValues.get(item.attributeId) ?? ""]))
           );
-          setProductVariants(
-            (details.variants ?? []).map((variant) => ({
-              key: createClientId(),
-              id: variant.id,
-              price: String(variant.price),
-              stock: String(variant.stock),
-              values: variant.values.map((value) => ({
-                key: createClientId(),
-                id: value.id,
-                size: value.size ?? "",
-                model: value.model ?? "",
-                colorName: value.colorName ?? "",
-                colorCode: value.colorCode ?? "",
-              })),
-            }))
-          );
+          setProductVariants(toVariantDrafts(details.variants ?? []));
           setExistingImages(details.images ?? []);
           setImageOrder((details.images ?? []).map((image) => `existing:${image.id}`));
           setMainExistingId(details.images?.find((image) => image.isMain)?.id ?? null);
@@ -445,7 +451,7 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
           colorCode: value.colorCode.trim() || null,
         })),
       };
-      return isEditing ? { id: variant.id ?? null, ...base } : base;
+      return savedProductId !== null ? { id: variant.id ?? null, ...base } : base;
     });
 
   const saveDetails = async (event: FormEvent) => {
@@ -470,12 +476,12 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
           .filter((attribute) => attribute.value !== ""),
         variants: buildVariantsPayload(),
       };
-      if (editingProductId !== undefined) {
-        await updateProduct(editingProductId, input);
-      } else {
-        const created = await createProduct(input);
-        setSavedProductId(created.id);
-      }
+      const saved = savedProductId === null
+        ? await createProduct(input)
+        : await updateProduct(savedProductId, input);
+      setDetailsUpdated(savedProductId !== null);
+      setSavedProductId(saved.id);
+      setProductVariants(toVariantDrafts(saved.variants));
       setStep(2);
     } catch (reason) {
       setError(errorMessage(reason));
@@ -1061,7 +1067,7 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
 
           {step === 2 && (
             <section>
-              <div className="flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 dark:border-green-900/50 dark:bg-green-950/30"><span className="material-symbols-outlined text-green-600 dark:text-green-400">check_circle</span><div><h3 className="font-semibold text-green-900 dark:text-green-200">{isEditing ? "جزئیات محصول به‌روزرسانی شد" : "محصول ایجاد شد"}</h3><p className="mt-0.5 text-sm text-green-700 dark:text-green-300">{isEditing ? "تصویر اصلی را از بین تصاویر فعلی یا جدید انتخاب کنید. افزودن تصویر اختیاری است." : "افزودن تصویر اختیاری است؛ در صورت افزودن، یک تصویر اصلی انتخاب کنید."}</p></div></div>
+               <div className="flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 dark:border-green-900/50 dark:bg-green-950/30"><span className="material-symbols-outlined text-green-600 dark:text-green-400">check_circle</span><div><h3 className="font-semibold text-green-900 dark:text-green-200">{detailsUpdated ? "جزئیات محصول به‌روزرسانی شد" : "محصول ایجاد شد"}</h3><p className="mt-0.5 text-sm text-green-700 dark:text-green-300">{detailsUpdated ? "تصویر اصلی را از بین تصاویر فعلی یا جدید انتخاب کنید. افزودن تصویر اختیاری است." : "افزودن تصویر اختیاری است؛ در صورت افزودن، یک تصویر اصلی انتخاب کنید."}</p></div></div>
               <label className="mt-6 flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-center transition-colors hover:border-primary-400 hover:bg-primary-50/50 focus-within:ring-2 focus-within:ring-primary-500 dark:border-gray-700 dark:bg-gray-950 dark:hover:border-primary-600 dark:hover:bg-primary-950/20">
                 <span className="flex size-12 items-center justify-center rounded-full bg-white text-primary-600 shadow-sm dark:bg-gray-800 dark:text-primary-400"><span className="material-symbols-outlined">add_photo_alternate</span></span>
                 <span className="mt-3 text-sm font-semibold text-gray-800 dark:text-gray-200">انتخاب تصاویر محصول</span><span className="mt-1 text-xs text-gray-500 dark:text-gray-400">فقط WebP، JPG یا PNG — یک یا چند فایل انتخاب کنید</span>
@@ -1123,10 +1129,10 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
         </div>
 
         <footer className="mt-auto flex flex-col-reverse gap-2 border-t border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-gray-900 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-4">
-          <button type="button" onClick={step === 0 || step === 2 ? onClose : () => setStep(0)} className="min-h-11 w-full rounded-xl px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:text-gray-300 dark:hover:bg-gray-800 sm:w-auto">{step === 0 || step === 2 ? "لغو" : "بازگشت"}</button>
+          <button type="button" onClick={step === 0 ? onClose : () => setStep(step - 1)} disabled={uploading || submitting || loading} className="min-h-11 w-full rounded-xl px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-300 dark:hover:bg-gray-800 sm:w-auto">{step === 0 ? "لغو" : step === 2 ? "بازگشت به اطلاعات محصول" : "بازگشت"}</button>
           <div className="flex w-full items-center gap-2 sm:w-auto [&>button]:w-full sm:[&>button]:w-auto">
             {step === 0 && <button type="button" onClick={() => void loadAttributes()} disabled={categoryId === null || loading} className="flex min-h-11 items-center gap-2 rounded-xl bg-primary-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-gray-900">ادامه<span className="material-symbols-outlined text-[19px]">arrow_back</span></button>}
-            {step === 1 && <button type="submit" form="product-details-form" disabled={!canSubmitDetails || submitting || loading} className="flex min-h-11 items-center gap-2 rounded-xl bg-primary-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-gray-900">{(submitting || loading) && <span className="material-symbols-outlined animate-spin text-[19px]">progress_activity</span>}{submitting ? "در حال ذخیره..." : loading ? "در حال بارگذاری..." : isEditing ? "ذخیره و مدیریت تصاویر" : "ایجاد محصول"}</button>}
+            {step === 1 && <button type="submit" form="product-details-form" disabled={!canSubmitDetails || submitting || loading} className="flex min-h-11 items-center gap-2 rounded-xl bg-primary-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-gray-900">{(submitting || loading) && <span className="material-symbols-outlined animate-spin text-[19px]">progress_activity</span>}{submitting ? "در حال ذخیره..." : loading ? "در حال بارگذاری..." : savedProductId !== null ? "ذخیره و مدیریت تصاویر" : "ایجاد محصول"}</button>}
             {step === 2 && <button type="button" onClick={() => void finish()} disabled={uploading} className="flex min-h-11 items-center gap-2 rounded-xl bg-primary-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-gray-900">{uploading && <span className="material-symbols-outlined animate-spin text-[19px]">progress_activity</span>}{uploading ? "در حال ذخیره..." : hasImageWork ? (isEditing ? "ذخیره تغییرات تصویر" : "بارگذاری و اتمام") : "ثبت و بستن"}</button>}
           </div>
         </footer>

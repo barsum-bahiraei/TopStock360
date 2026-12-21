@@ -69,22 +69,23 @@ export const categoryApi = {
     categoryAttributesCache.delete(id);
   },
 
-  async listCategoryAttributes(categoryId: number): Promise<CategoryAttributeListOutput[]> {
+  async listCategoryAttributes(categoryId: number, refresh = false): Promise<CategoryAttributeListOutput[]> {
+    if (refresh) categoryAttributesCache.delete(categoryId);
     const cached = categoryAttributesCache.get(categoryId);
     if (cached) return cached;
 
     const pending = categoryAttributesRequests.get(categoryId);
-    if (pending) return pending;
+    if (pending && !refresh) return pending;
 
     const request = httpClient
       .get<ApiResult<CategoryAttributeListOutput[]>>(`/Category/Attribute/${categoryId}`)
       .then(({ data }) => {
         const list = resolveResult(data, "Failed to load category attributes");
-        categoryAttributesCache.set(categoryId, list);
+        if (categoryAttributesRequests.get(categoryId) === request) categoryAttributesCache.set(categoryId, list);
         return list;
       })
       .finally(() => {
-        categoryAttributesRequests.delete(categoryId);
+        if (categoryAttributesRequests.get(categoryId) === request) categoryAttributesRequests.delete(categoryId);
       });
     categoryAttributesRequests.set(categoryId, request);
     return request;
