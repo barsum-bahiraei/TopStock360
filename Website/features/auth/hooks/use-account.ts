@@ -15,6 +15,7 @@ import type { AccountUser, AuthenticatedUser, OtpVerifyInput } from "../types/ac
 
 export const accountKeys = {
   profile: ["account", "profile"] as const,
+  profileForToken: (token: string | null) => ["account", "profile", token] as const,
 };
 
 const MAX_TIMEOUT_DELAY_MS = 2_147_000_000;
@@ -99,9 +100,9 @@ function useAuthenticationMutation<TInput>(mutationFn: (input: TInput) => Promis
     mutationFn,
     onSuccess: async ({ token, expiresAt, ...user }) => {
       setAuthToken(token, expiresAt);
-      queryClient.setQueryData<AccountUser>(accountKeys.profile, user);
+      queryClient.setQueryData<AccountUser>(accountKeys.profileForToken(token), user);
       const profile = await getUserProfile();
-      queryClient.setQueryData<AccountUser>(accountKeys.profile, profile);
+      queryClient.setQueryData<AccountUser>(accountKeys.profileForToken(token), profile);
     },
   });
 }
@@ -117,12 +118,13 @@ export function useVerifyOtp() {
 export function useUserProfile() {
   const token = useAuthToken();
 
-  return useQuery({
-    queryKey: accountKeys.profile,
+  const query = useQuery({
+    queryKey: accountKeys.profileForToken(token),
     queryFn: ({ signal }) => getUserProfile(signal),
     enabled: Boolean(token),
     retry: false,
   });
+  return token ? query : { ...query, data: undefined };
 }
 
 export function useUpdateUserProfile() {
@@ -131,7 +133,7 @@ export function useUpdateUserProfile() {
   return useMutation({
     mutationFn: updateUserProfile,
     onSuccess: (profile) => {
-      queryClient.setQueryData<AccountUser>(accountKeys.profile, (current) => current ? { ...current, ...profile, email: profile.email ?? current.email, roles: (profile as AccountUser).roles ?? current.roles ?? [] } : current);
+      queryClient.setQueryData<AccountUser>(accountKeys.profileForToken(getAuthToken()), (current) => current ? { ...current, ...profile, email: profile.email ?? current.email, roles: (profile as AccountUser).roles ?? current.roles ?? [] } : current);
     },
   });
 }

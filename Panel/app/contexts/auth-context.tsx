@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { authApi } from "~/features/auth/api/auth-api";
 import type { AccountUser, OtpSendOutput, UserProfileUpdateInput } from "~/features/auth/models/account";
 import {
+  AUTH_TOKEN_CHANGED_EVENT,
   clearAuthToken,
   getAuthToken,
-  onAuthTokenCleared,
   setAuthToken,
 } from "~/shared/http/auth-token";
 
@@ -24,30 +24,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<AccountUser | null>(null);
   const [isReady, setIsReady] = useState(false);
 
-  useEffect(
-    () =>
-      onAuthTokenCleared(() => {
-        setCurrentUser(null);
-        setIsReady(true);
-      }),
-    [],
-  );
-
   useEffect(() => {
-    const token = getAuthToken();
-    if (!token) {
-      setIsReady(true);
-      return;
-    }
+    let active = true;
+    let observedToken: string | null | undefined;
+    let requestId = 0;
 
-    void authApi.profile()
-      .then(setCurrentUser)
-      .catch(() => {
+    const syncAuth = () => {
+      const token = getAuthToken();
+      if (token === observedToken) return;
+      observedToken = token;
+      const currentRequest = ++requestId;
+
+      if (!token) {
         setCurrentUser(null);
-      })
-      .finally(() => {
         setIsReady(true);
-      });
+        return;
+      }
+
+      setIsReady(false);
+      void authApi.profile()
+        .then((user) => {
+          if (active && currentRequest === requestId && getAuthToken() === token) setCurrentUser(user);
+        })
+        .catch(() => {
+          if (active && currentRequest === requestId) setCurrentUser(null);
+        })
+        .finally(() => {
+          if (active && currentRequest === requestId) setIsReady(true);
+        });
+    };
+
+    syncAuth();
+    window.addEventListener(AUTH_TOKEN_CHANGED_EVENT, syncAuth);
+    window.addEventListener("focus", syncAuth);
+    const interval = window.setInterval(syncAuth, 1000);
+
+    return () => {
+      active = false;
+      requestId++;
+      window.removeEventListener(AUTH_TOKEN_CHANGED_EVENT, syncAuth);
+      window.removeEventListener("focus", syncAuth);
+      window.clearInterval(interval);
+    };
   }, []);
 
   const sendOtp = async (phoneNumber: string) => {
