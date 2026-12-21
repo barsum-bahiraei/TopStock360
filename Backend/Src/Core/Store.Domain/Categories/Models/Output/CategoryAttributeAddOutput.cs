@@ -13,4 +13,5 @@ public class CategoryAttributeAddOutput
     public List<string> Options { get; set; } = [];
     public int? CardDisplayOrder { get; set; }
     public string? CardIcon { get; set; }
+    public int? DetailDisplayOrder { get; set; }
 }

@@ -118,6 +118,7 @@ public class CategoryService(ICategoryRepository categoryRepository, AttributeSe
                 AttributeType = x.Attribute.Type,
                 CardDisplayOrder = x.CardDisplayOrder,
                 CardIcon = x.CardIcon,
+                DetailDisplayOrder = x.DetailDisplayOrder,
                 Options = x.Attribute.Options.OrderBy(option => option.DisplayOrder)
                     .ThenBy(option => option.Id).Select(option => option.Value).ToList(),
             })
@@ -163,6 +164,7 @@ public class CategoryService(ICategoryRepository categoryRepository, AttributeSe
             AttributeUnit = created.Attribute.Unit,
             CardDisplayOrder = created.CardDisplayOrder,
             CardIcon = created.CardIcon,
+            DetailDisplayOrder = created.DetailDisplayOrder,
             Options = created.Attribute.Options.OrderBy(option => option.DisplayOrder)
                 .ThenBy(option => option.Id).Select(option => option.Value).ToList(),
         };
@@ -189,8 +191,17 @@ public class CategoryService(ICategoryRepository categoryRepository, AttributeSe
                 x.Id != id && x.CardDisplayOrder == input.CardDisplayOrder))
             return Result<CategoryAttributeListOutput>.Failure("این جایگاه کارت قبلاً برای ویژگی دیگری انتخاب شده است");
 
+        if (input.UpdateDetailDisplayOrder && input.DetailDisplayOrder is < 1)
+            return Result<CategoryAttributeListOutput>.Failure("جایگاه مشخصات باید یک عدد مثبت باشد");
+
+        if (input.UpdateDetailDisplayOrder && input.DetailDisplayOrder.HasValue && attributes.Any(x =>
+                x.Id != id && x.DetailDisplayOrder == input.DetailDisplayOrder))
+            return Result<CategoryAttributeListOutput>.Failure("این جایگاه مشخصات قبلاً برای ویژگی دیگری انتخاب شده است");
+
         entity.CardDisplayOrder = input.CardDisplayOrder;
         entity.CardIcon = input.CardDisplayOrder.HasValue ? icon : null;
+        if (input.UpdateDetailDisplayOrder)
+            entity.DetailDisplayOrder = input.DetailDisplayOrder;
         await categoryRepository.AttributeUpdateAsync(entity, cancellation);
 
         return Result<CategoryAttributeListOutput>.Success(new CategoryAttributeListOutput
@@ -204,6 +215,7 @@ public class CategoryService(ICategoryRepository categoryRepository, AttributeSe
                 .ThenBy(option => option.Id).Select(option => option.Value).ToList(),
             CardDisplayOrder = entity.CardDisplayOrder,
             CardIcon = entity.CardIcon,
+            DetailDisplayOrder = entity.DetailDisplayOrder,
         });
     }
 

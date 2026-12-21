@@ -10,4 +10,5 @@ export interface CategoryAttributeAddOutput {
   options: string[];
   cardDisplayOrder: number | null;
   cardIcon: string | null;
+  detailDisplayOrder: number | null;
 }

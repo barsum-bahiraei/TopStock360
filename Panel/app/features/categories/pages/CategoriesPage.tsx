@@ -53,6 +53,7 @@ export default function CategoriesPage() {
   const selectedPath = flatCategories.find(({ category }) => category.id === selectedId)?.path;
   const connectedAttributes = selectedId === null ? [] : categoryAttributes[selectedId] ?? [];
   const usedCardOrders = connectedAttributes.flatMap((item) => item.cardDisplayOrder === null ? [] : [item.cardDisplayOrder]);
+  const usedDetailOrders = connectedAttributes.flatMap((item) => item.detailDisplayOrder === null ? [] : [item.detailDisplayOrder]);
   const availableAttributes = attributes.filter(
     (attribute) => !connectedAttributes.some((item) => item.attributeId === attribute.id),
   );
@@ -248,7 +249,7 @@ export default function CategoriesPage() {
 
                 <section className="p-5">
                   <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="material-symbols-outlined text-xl text-primary-600">tune</span><h3 className="font-semibold text-gray-900 dark:text-white">ویژگی‌ها</h3></div><span className="text-xs text-gray-500">{connectedAttributes.length} اختصاص یافته</span></div>
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">برای نمایش حداکثر سه ویژگی در کارت محصول، جایگاه و آیکن هرکدام را انتخاب کنید.</p>
+                   <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">جایگاه و آیکن کارت، و ترتیب نمایش ویژگی‌ها در صفحه جزئیات را تنظیم کنید.</p>
 
                   {attributesError && <div role="alert" className="mt-4 flex items-center justify-between gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300"><span>{attributesError}</span><button type="button" onClick={retryAttributes} className="font-semibold">تلاش مجدد</button></div>}
                   {attributesLoading && categoryAttributes[selectedCategory.id] === undefined ? (
@@ -260,9 +261,11 @@ export default function CategoriesPage() {
                       <CategoryAttributeCardSettings
                         key={item.id}
                         item={item}
-                        usedOrders={usedCardOrders}
-                        disabled={attributesLoading}
-                        onSave={(cardDisplayOrder, cardIcon) => updateCategoryAttribute(item.id, { categoryId: selectedCategory.id, cardDisplayOrder, cardIcon })}
+                         usedOrders={usedCardOrders}
+                         usedDetailOrders={usedDetailOrders}
+                         maxDetailOrder={connectedAttributes.length}
+                         disabled={attributesLoading}
+                         onSave={(cardDisplayOrder, cardIcon, detailDisplayOrder) => updateCategoryAttribute(item.id, { categoryId: selectedCategory.id, cardDisplayOrder, cardIcon, detailDisplayOrder, updateDetailDisplayOrder: true })}
                         onDelete={() => setConfirmData({
                           title: "حذف ویژگی از دسته‌بندی",
                           message: `آیا از حذف ویژگی «${item.attributeTitle ?? `ویژگی ${item.attributeId}`}» از این دسته‌بندی اطمینان دارید؟`,

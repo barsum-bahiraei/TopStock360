@@ -325,7 +325,6 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
     try {
       const categoryAttributes = await categoryApi.listCategoryAttributes(categoryId);
       setAttributes(categoryAttributes.map((attribute) => ({ ...attribute, value: "" })));
-      setAttributeValues({});
       setStep(1);
     } catch (reason) {
       setError(errorMessage(reason));
@@ -481,6 +480,7 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
         : await updateProduct(savedProductId, input);
       setDetailsUpdated(savedProductId !== null);
       setSavedProductId(saved.id);
+      setAttributeValues(Object.fromEntries(input.attributes.map((attribute) => [attribute.attributeId, attribute.value])));
       setProductVariants(toVariantDrafts(saved.variants));
       setStep(2);
     } catch (reason) {
@@ -871,6 +871,7 @@ export function ProductWizard({ product, onClose, onComplete }: ProductWizardPro
             <section>
               <h3 className="text-lg font-semibold text-gray-950 dark:text-white">انتخاب دسته‌بندی</h3>
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">دسته‌بندی مشخص می‌کند این محصول به چه مشخصاتی نیاز دارد.</p>
+              {savedProductId !== null && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">در صورت تغییر دسته‌بندی، مقدار ویژگی‌های مشترک حفظ می‌شود و ویژگی‌های نامرتبط پس از ذخیره حذف می‌شوند.</p>}
               {loading ? (
                 <div className="mt-8 flex items-center justify-center gap-2 py-12 text-sm text-gray-500"><span className="material-symbols-outlined animate-spin">progress_activity</span>در حال بارگذاری دسته‌بندی‌ها...</div>
               ) : categories.length === 0 ? (
